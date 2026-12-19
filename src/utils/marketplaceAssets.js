@@ -19,6 +19,27 @@ export const HERO_LOCAL_IMAGES = Object.freeze({
   figuresShowcase: '/images/cat-figures.jpg'
 });
 
+export function resolveMediaUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('data:') || trimmed.startsWith('blob:')) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('/uploads/')) {
+    const apiBase = (import.meta.env?.VITE_API_URL || '').trim();
+    if (/^https?:\/\//i.test(apiBase)) {
+      try {
+        const apiOrigin = new URL(apiBase).origin;
+        return `${apiOrigin}${trimmed}`;
+      } catch {
+        return trimmed;
+      }
+    }
+  }
+  return trimmed;
+}
+
 export function getCategoryImage(category) {
   if (!category) return PRODUCT_FALLBACK_IMAGE;
   const slug = typeof category === 'string' ? category : category.slug;
@@ -26,7 +47,7 @@ export function getCategoryImage(category) {
     return CATEGORY_LOCAL_IMAGES[slug];
   }
   if (typeof category === 'object' && category.image) {
-    return category.image;
+    return resolveMediaUrl(category.image);
   }
   return PRODUCT_FALLBACK_IMAGE;
 }
@@ -37,5 +58,5 @@ export function getProductImage(product) {
     product.images?.find((img) => img.isPrimary)?.url ||
     product.images?.[0]?.url ||
     (typeof product.images?.[0] === 'string' ? product.images[0] : null);
-  return primary || PRODUCT_FALLBACK_IMAGE;
+  return resolveMediaUrl(primary) || PRODUCT_FALLBACK_IMAGE;
 }

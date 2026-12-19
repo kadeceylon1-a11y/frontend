@@ -5,7 +5,7 @@ import productService from '../../services/productService.js';
 import ProductCard from '../product/ProductCard.jsx';
 import useDocumentTitle from '../../utils/useDocumentTitle.js';
 import { formatDate } from '../../utils/formatters.js';
-import { HERO_LOCAL_IMAGES, PRODUCT_FALLBACK_IMAGE } from '../../utils/marketplaceAssets.js';
+import { HERO_LOCAL_IMAGES, PRODUCT_FALLBACK_IMAGE, resolveMediaUrl } from '../../utils/marketplaceAssets.js';
 import {
   Store,
   ShieldCheck,
@@ -112,7 +112,7 @@ export default function SellerStorefrontPage() {
         <div className="h-40 sm:h-52 w-full bg-[#141028] relative overflow-hidden">
           {store.storeBanner ? (
             <img
-              src={store.storeBanner}
+              src={resolveMediaUrl(store.storeBanner)}
               alt={store.storeName}
               className="w-full h-full object-cover opacity-85"
             />
@@ -131,7 +131,7 @@ export default function SellerStorefrontPage() {
             <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white border-4 border-white shadow-lg overflow-hidden flex items-center justify-center text-[#6655C8] shrink-0">
               {store.storeLogo ? (
                 <img
-                  src={store.storeLogo}
+                  src={resolveMediaUrl(store.storeLogo)}
                   alt={store.storeName}
                   onError={(e) => {
                     e.currentTarget.src = PRODUCT_FALLBACK_IMAGE;

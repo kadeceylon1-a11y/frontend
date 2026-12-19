@@ -7,7 +7,7 @@ const TOKEN_STORAGE_KEY = 'kc_auth_token';
 
 class ApiClient {
   constructor() {
-    this.baseURL = import.meta.env?.VITE_API_URL || '/api/v1';
+    this.baseURL = (import.meta.env?.VITE_API_URL || '/api/v1').replace(/\/+$/, '');
     this.unauthorizedHandlers = new Set();
   }
 

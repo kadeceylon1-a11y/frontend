@@ -2,8 +2,6 @@ import apiClient from './apiClient.js';
 export { apiClient };
 export { authService } from './authService.js';
 
-const API_BASE = '/api/v1';
-
 // Initial realistic dataset matching Sri Lankan multi-vendor marketplace
 let localReturns = [
   {
@@ -454,9 +452,10 @@ export const returnService = {
     const token = typeof localStorage !== 'undefined' ? localStorage.getItem('kc_auth_token') : null;
     if (token) {
       try {
-        const res = await fetch(`${API_BASE}/returns/admin/all`, {
+        const res = await fetch(`${apiClient.baseURL}/returns/admin/all`, {
+          credentials: 'include',
           headers: {
-            'Authorization': `Bearer ${token}`
+            Authorization: `Bearer ${token}`
           }
         });
         if (res.ok) {

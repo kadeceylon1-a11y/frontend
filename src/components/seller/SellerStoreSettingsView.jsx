@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import sellerPortalService from '../../services/sellerPortalService.js';
+import { resolveMediaUrl } from '../../utils/marketplaceAssets.js';
+import { getPublicMarketplaceUrl, isMerchantSubdomain } from '../../utils/portalHost.js';
 import {
   Store,
   Save,
@@ -236,15 +238,27 @@ export default function SellerStoreSettingsView() {
           </p>
         </div>
 
-        <Link
-          to={`/store/${storeSlug}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5] text-xs font-bold hover:bg-[#DCD6F5]/50 transition-all self-start sm:self-auto"
-        >
-          <span>Preview Live Store</span>
-          <ExternalLink className="w-3.5 h-3.5" />
-        </Link>
+        {isMerchantSubdomain() ? (
+          <a
+            href={getPublicMarketplaceUrl(`/store/${storeSlug}`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5] text-xs font-bold hover:bg-[#DCD6F5]/50 transition-all self-start sm:self-auto"
+          >
+            <span>Preview Live Store</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        ) : (
+          <Link
+            to={`/store/${storeSlug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5] text-xs font-bold hover:bg-[#DCD6F5]/50 transition-all self-start sm:self-auto"
+          >
+            <span>Preview Live Store</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
+        )}
       </div>
 
       {/* Notifications */}
@@ -315,7 +329,7 @@ export default function SellerStoreSettingsView() {
               <div className="flex items-center space-x-4">
                 <div className="w-16 h-16 rounded-2xl border border-[#EAE9F1] bg-[#F8F8FC] flex items-center justify-center overflow-hidden shrink-0">
                   {formData.storeLogo ? (
-                    <img src={formData.storeLogo} alt="Logo" className="w-full h-full object-cover" />
+                    <img src={resolveMediaUrl(formData.storeLogo)} alt="Logo" className="w-full h-full object-cover" />
                   ) : (
                     <Store className="w-7 h-7 text-[#747287]" />
                   )}
@@ -339,7 +353,7 @@ export default function SellerStoreSettingsView() {
               <span className="text-xs font-bold text-[#25233A] block">Cover Banner (Wide)</span>
               <div className="h-16 w-full rounded-2xl border border-[#EAE9F1] bg-[#F8F8FC] flex items-center justify-center overflow-hidden">
                 {formData.storeBanner ? (
-                  <img src={formData.storeBanner} alt="Banner" className="w-full h-full object-cover" />
+                  <img src={resolveMediaUrl(formData.storeBanner)} alt="Banner" className="w-full h-full object-cover" />
                 ) : (
                   <span className="text-[11px] text-[#747287]">No banner uploaded</span>
                 )}

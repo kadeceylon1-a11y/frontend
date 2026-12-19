@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { getAdminLoginPath } from '../../utils/portalHost.js';
+import { getAdminLoginPath, getPublicMarketplaceUrl, isAdminSubdomain } from '../../utils/portalHost.js';
 import KadeCeylonLogo from '../brand/KadeCeylonLogo.jsx';
 import {
   LayoutDashboard,
@@ -134,14 +134,27 @@ export default function AdminLayout() {
             <Activity className="w-3.5 h-3.5 text-emerald-600 ml-0.5" />
           </div>
 
-          <Link
-            to="/"
-            className="hidden md:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-[#DCD6F5] text-xs font-semibold text-[#6655C8] bg-[#F3F0FF] hover:bg-[#DCD6F5]/50 transition-all"
-            title="Switch to Customer-Facing Marketplace"
-          >
-            <span>Marketplace</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
+          {isAdminSubdomain() ? (
+            <a
+              href={getPublicMarketplaceUrl('/')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden md:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-[#DCD6F5] text-xs font-semibold text-[#6655C8] bg-[#F3F0FF] hover:bg-[#DCD6F5]/50 transition-all"
+              title="Switch to Customer-Facing Marketplace"
+            >
+              <span>Marketplace</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          ) : (
+            <Link
+              to="/"
+              className="hidden md:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-[#DCD6F5] text-xs font-semibold text-[#6655C8] bg-[#F3F0FF] hover:bg-[#DCD6F5]/50 transition-all"
+              title="Switch to Customer-Facing Marketplace"
+            >
+              <span>Marketplace</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+          )}
 
           {/* Super Admin Profile Dropdown */}
           <div className="relative pl-2 border-l border-[#DCD6F5]" ref={profileDropdownRef}>
@@ -184,28 +197,61 @@ export default function AdminLayout() {
                   <div className="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-[#747287]">
                     Public Marketplace Access
                   </div>
-                  <Link
-                    to="/"
-                    onClick={() => setProfileDropdownOpen(false)}
-                    className="flex items-center justify-between px-4 py-2 hover:bg-[#F8F8FC] text-[#25233A] group"
-                  >
-                    <span className="flex items-center space-x-2">
-                      <Store className="w-3.5 h-3.5 text-[#6655C8]" />
-                      <span>Marketplace Storefront</span>
-                    </span>
-                    <ExternalLink className="w-3 h-3 text-[#747287] group-hover:text-[#6655C8]" />
-                  </Link>
-                  <Link
-                    to="/products"
-                    onClick={() => setProfileDropdownOpen(false)}
-                    className="flex items-center justify-between px-4 py-2 hover:bg-[#F8F8FC] text-[#25233A] group"
-                  >
-                    <span className="flex items-center space-x-2">
-                      <Layers className="w-3.5 h-3.5 text-[#6655C8]" />
-                      <span>Explore Catalogue</span>
-                    </span>
-                    <ExternalLink className="w-3 h-3 text-[#747287] group-hover:text-[#6655C8]" />
-                  </Link>
+                  {isAdminSubdomain() ? (
+                    <>
+                      <a
+                        href={getPublicMarketplaceUrl('/')}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setProfileDropdownOpen(false)}
+                        className="flex items-center justify-between px-4 py-2 hover:bg-[#F8F8FC] text-[#25233A] group"
+                      >
+                        <span className="flex items-center space-x-2">
+                          <Store className="w-3.5 h-3.5 text-[#6655C8]" />
+                          <span>Marketplace Storefront</span>
+                        </span>
+                        <ExternalLink className="w-3 h-3 text-[#747287] group-hover:text-[#6655C8]" />
+                      </a>
+                      <a
+                        href={getPublicMarketplaceUrl('/products')}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setProfileDropdownOpen(false)}
+                        className="flex items-center justify-between px-4 py-2 hover:bg-[#F8F8FC] text-[#25233A] group"
+                      >
+                        <span className="flex items-center space-x-2">
+                          <Layers className="w-3.5 h-3.5 text-[#6655C8]" />
+                          <span>Explore Catalogue</span>
+                        </span>
+                        <ExternalLink className="w-3 h-3 text-[#747287] group-hover:text-[#6655C8]" />
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        to="/"
+                        onClick={() => setProfileDropdownOpen(false)}
+                        className="flex items-center justify-between px-4 py-2 hover:bg-[#F8F8FC] text-[#25233A] group"
+                      >
+                        <span className="flex items-center space-x-2">
+                          <Store className="w-3.5 h-3.5 text-[#6655C8]" />
+                          <span>Marketplace Storefront</span>
+                        </span>
+                        <ExternalLink className="w-3 h-3 text-[#747287] group-hover:text-[#6655C8]" />
+                      </Link>
+                      <Link
+                        to="/products"
+                        onClick={() => setProfileDropdownOpen(false)}
+                        className="flex items-center justify-between px-4 py-2 hover:bg-[#F8F8FC] text-[#25233A] group"
+                      >
+                        <span className="flex items-center space-x-2">
+                          <Layers className="w-3.5 h-3.5 text-[#6655C8]" />
+                          <span>Explore Catalogue</span>
+                        </span>
+                        <ExternalLink className="w-3 h-3 text-[#747287] group-hover:text-[#6655C8]" />
+                      </Link>
+                    </>
+                  )}
                 </div>
 
                 {/* Command Shortcuts Section */}

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import sellerPortalService from '../../services/sellerPortalService.js';
+import { resolveMediaUrl } from '../../utils/marketplaceAssets.js';
 import {
   ShieldCheck,
   Landmark,
@@ -204,7 +205,7 @@ export default function SellerProfileView() {
           <div className="w-14 h-14 rounded-3xl bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5] flex items-center justify-center font-black text-2xl shadow-xs overflow-hidden shrink-0">
             {profile?.storeLogo ? (
               <img
-                src={profile.storeLogo}
+                src={resolveMediaUrl(profile.storeLogo)}
                 alt={profile.storeName || 'Store Logo'}
                 className="w-full h-full object-cover"
               />

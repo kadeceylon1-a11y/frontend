@@ -23,16 +23,16 @@ import AdminSupportTicketDetails from './AdminSupportTicketDetails';
 
 const STATUS_CONFIG = {
   OPEN: { label: 'Open', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  IN_PROGRESS: { label: 'In Progress', bg: 'bg-blue-50 text-blue-700 border-blue-200' },
+  IN_PROGRESS: { label: 'In Progress', bg: 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]' },
   WAITING_FOR_CUSTOMER: { label: 'Awaiting Customer', bg: 'bg-amber-50 text-amber-700 border-amber-200' },
-  WAITING_FOR_SELLER: { label: 'Awaiting Seller', bg: 'bg-purple-50 text-purple-700 border-purple-200' },
+  WAITING_FOR_SELLER: { label: 'Awaiting Seller', bg: 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]' },
   RESOLVED: { label: 'Resolved', bg: 'bg-gray-100 text-gray-700 border-gray-300' },
   CLOSED: { label: 'Closed', bg: 'bg-gray-200 text-gray-600 border-gray-300' }
 };
 
 const DISPUTE_STATUS_CONFIG = {
   OPEN: { label: 'Open', bg: 'bg-rose-50 text-rose-700 border-rose-200' },
-  UNDER_REVIEW: { label: 'Under Review', bg: 'bg-blue-50 text-blue-700 border-blue-200' },
+  UNDER_REVIEW: { label: 'Under Review', bg: 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]' },
   SELLER_RESPONSE_PENDING: { label: 'Seller Pending', bg: 'bg-amber-50 text-amber-700 border-amber-200' },
   RESOLVED: { label: 'Resolved', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   REJECTED: { label: 'Rejected', bg: 'bg-gray-100 text-gray-700 border-gray-300' }
@@ -270,8 +270,8 @@ export default function AdminSupportTicketsView() {
           </p>
         </div>
         <div className="bg-white p-4 rounded-xl border border-[#DCD6F5] shadow-xs">
-          <span className="text-[11px] font-semibold text-blue-600 uppercase tracking-wider block">In Progress</span>
-          <p className="text-xl font-bold text-blue-600 mt-1">
+          <span className="text-[11px] font-semibold text-[#6655C8] uppercase tracking-wider block">In Progress</span>
+          <p className="text-xl font-bold text-[#6655C8] mt-1">
             {analytics?.byStatus?.IN_PROGRESS ?? '0'}
           </p>
         </div>
@@ -422,7 +422,7 @@ export default function AdminSupportTicketsView() {
                           <span className="text-[11px] text-gray-400">—</span>
                         )}
                         {ticket.seller && (
-                          <div className="text-[10px] text-purple-700">
+                          <div className="text-[10px] text-[#6655C8]">
                             {ticket.seller?.shopName || 'Seller'}
                           </div>
                         )}
@@ -431,7 +431,7 @@ export default function AdminSupportTicketsView() {
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
                           ticket.priority === 'URGENT' ? 'bg-rose-50 text-rose-700 border-rose-200' :
                           ticket.priority === 'HIGH' ? 'bg-amber-50 text-amber-800 border-amber-200' :
-                          ticket.priority === 'MEDIUM' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                          ticket.priority === 'MEDIUM' ? 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]' :
                           'bg-gray-100 text-gray-700 border-gray-200'
                         }`}>
                           {ticket.priority}

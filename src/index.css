@@ -1,10 +1,23 @@
 @import "tailwindcss";
 
+/* ============================================================================
+ * Kade Ceylon Unified Brand Design System (Centralized Tokens)
+ * Royal Lavender (#6655C8) × Crisp Surface (#FFFFFF / #F8F8FC) × Deep Charcoal (#25233A)
+ * ============================================================================ */
 @theme {
   --color-primary: #6655C8;
   --color-primary-hover: #5846B7;
   --color-primary-soft: #F3F0FF;
   --color-primary-border: #DCD6F5;
+  --color-brand-ink: #141028;
+  --color-brand-deep: #24132F;
+  --color-brand-violet: #41205F;
+  --color-obsidian: #141028;
+  --color-deal: #EA580C;
+  --color-deal-soft: #FFF7ED;
+  --color-cream: #FFFBF5;
+  --color-blush: #FDF2F8;
+  --color-blush-accent: #BE185D;
   --color-main-bg: #F8F8FC;
   --color-surface: #FFFFFF;
   --color-main-text: #25233A;
@@ -14,87 +27,211 @@
   --color-success: #15803D;
   --color-warning: #B45309;
   --color-error: #DC2626;
-  --color-info: #2563EB;
+  --color-info: #6655C8;
 }
 
 :root {
-  --color-primary: #6655C8;
-  --color-primary-hover: #5846B7;
-  --color-primary-soft: #F3F0FF;
-  --color-primary-border: #DCD6F5;
-  --color-main-bg: #F8F8FC;
-  --color-surface: #FFFFFF;
-  --color-main-text: #25233A;
-  --color-secondary-text: #747287;
-  --color-border: #EAE9F1;
-
-  --color-success: #15803D;
-  --color-warning: #B45309;
-  --color-error: #DC2626;
-  --color-info: #2563EB;
+  --kc-focus-ring: 0 0 0 3px rgb(102 85 200 / 0.22);
+  --kc-selection-bg: #F3F0FF;
+  --kc-selection-text: #25233A;
+  --kc-header-shadow: 0 2px 12px rgb(37 35 58 / 0.06);
+  --kc-card-shadow: 0 4px 16px rgb(37 35 58 / 0.06);
+  --kc-popover-shadow: 0 14px 36px rgb(20 16 40 / 0.16);
 }
 
 @layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', Helvetica, Arial, sans-serif;
-    background-color: #F8F8FC;
-    color: #25233A;
+    background-color: var(--color-main-bg);
+    color: var(--color-main-text);
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--kc-selection-bg);
+    color: var(--kc-selection-text);
   }
 
   h1, h2, h3, h4, h5, h6 {
-    color: #25233A;
     letter-spacing: -0.015em;
   }
 
   a, button {
-    transition: all 0.15s ease-in-out;
+    transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, opacity 0.15s ease-in-out;
   }
 
-  :focus-visible {
-    outline: 2px solid #6655C8;
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+  }
+}
+
+.kc-btn-primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 0.75rem;
+}
+
+.kc-btn-primary:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+
+.kc-btn-secondary {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary-border);
+  font-weight: 700;
+  border-radius: 0.75rem;
+}
+
+.kc-badge-brand {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary-border);
+}
+
+.kc-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  box-shadow: var(--kc-card-shadow);
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block-start: -100%;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--color-obsidian);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--kc-popover-shadow);
+}
+
+.skip-link:focus {
+  inset-block-start: 0.75rem;
+}
+
+.kc-container {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+  .kc-hero-viewport {
+    height: clamp(440px, calc(100svh - var(--kc-hero-offset, 175px) - 16px), 740px);
+  }
+}
+
+@media (min-width: 640px) {
+  .kc-container {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .kc-container {
+    padding-inline: 2rem;
+  }
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.kc-snap-x {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+.kc-snap-item {
+  scroll-snap-align: start;
+}
+
+.kc-tab-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.kc-tab-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .kc-popover-panel {
+    position: fixed !important;
+    left: 0.75rem !important;
+    right: 0.75rem !important;
+    width: auto !important;
+    max-width: calc(100vw - 1.5rem) !important;
   }
 }
 
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: scale(0.99);
+    transform: translateY(-4px);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0);
   }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in {
-    animation: none;
+  html {
+    scroll-behavior: auto;
   }
-  * {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-}
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #F8F8FC;
-}
-::-webkit-scrollbar-thumb {
-  background: #DCD6F5;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #6655C8;
 }

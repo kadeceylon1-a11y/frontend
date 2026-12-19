@@ -216,7 +216,7 @@ export default function SellerDashboardOverview() {
         <div className="bg-white rounded-3xl p-5 border border-[#EAE9F1] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-[#747287]">
             <span className="text-[11px] font-bold uppercase tracking-wider">Paid Payouts</span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
@@ -363,7 +363,7 @@ export default function SellerDashboardOverview() {
               <span className="font-medium">Confirmed / Processing</span>
               <span className="font-extrabold">{confirmedOrders + processingOrders}</span>
             </div>
-            <div className="flex items-center justify-between p-2.5 rounded-2xl bg-blue-50 text-blue-900">
+            <div className="flex items-center justify-between p-2.5 rounded-2xl bg-[#F3F0FF] text-[#25233A]">
               <span className="font-medium">Dispatched with Courier</span>
               <span className="font-extrabold">{dispatchedOrders}</span>
             </div>

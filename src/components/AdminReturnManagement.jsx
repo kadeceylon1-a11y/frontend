@@ -488,7 +488,7 @@ export default function AdminReturnManagement({
                 <button
                   type="button"
                   onClick={handleSubmitReview}
-                  className="w-full py-2.5 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm"
+                  className="w-full py-2.5 rounded-xl text-sm font-bold bg-[#6655C8] hover:bg-[#5846B7] text-white shadow-sm"
                 >
                   Save Review Decision
                 </button>
@@ -498,16 +498,16 @@ export default function AdminReturnManagement({
             {/* TAB 3: UPDATE STATUS (Awaiting Product / Product Received) */}
             {actionTab === 'STATUS' && (
               <div className="space-y-4">
-                <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900">
+                <div className="p-3 bg-[#F3F0FF] border border-[#DCD6F5] rounded-xl text-xs text-[#25233A]">
                   Update the logistical status of the return according to the validated 10-status workflow.
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Next Status</label>
+                  <label className="block text-xs font-bold text-[#25233A] uppercase mb-1">Next Status</label>
                   <select
                     value={targetStatus}
                     onChange={(e) => setTargetStatus(e.target.value)}
-                    className="w-full text-sm border border-slate-300 rounded-xl p-2.5 font-semibold text-slate-800"
+                    className="w-full text-sm border border-[#DCD6F5] rounded-xl p-2.5 font-semibold text-[#25233A] focus:outline-none focus:border-[#6655C8]"
                   >
                     <option value="AWAITING_RETURNED_PRODUCT">AWAITING_RETURNED_PRODUCT (Waiting for shipment)</option>
                     <option value="PRODUCT_RECEIVED">PRODUCT_RECEIVED (Delivered to Hub)</option>
@@ -517,42 +517,42 @@ export default function AdminReturnManagement({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Courier Partner</label>
+                    <label className="block text-xs font-bold text-[#25233A] uppercase mb-1">Courier Partner</label>
                     <input
                       type="text"
                       placeholder="e.g. Certis Lanka / Prompt Xpress"
                       value={courierName}
                       onChange={(e) => setCourierName(e.target.value)}
-                      className="w-full text-sm border border-slate-300 rounded-xl p-2"
+                      className="w-full text-sm border border-[#DCD6F5] rounded-xl p-2 focus:outline-none focus:border-[#6655C8]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Tracking Number</label>
+                    <label className="block text-xs font-bold text-[#25233A] uppercase mb-1">Tracking Number</label>
                     <input
                       type="text"
                       placeholder="e.g. TRK-992211"
                       value={trackingNumber}
                       onChange={(e) => setTrackingNumber(e.target.value)}
-                      className="w-full text-sm border border-slate-300 rounded-xl p-2"
+                      className="w-full text-sm border border-[#DCD6F5] rounded-xl p-2 focus:outline-none focus:border-[#6655C8]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Status Transition Note</label>
+                  <label className="block text-xs font-bold text-[#25233A] uppercase mb-1">Status Transition Note</label>
                   <input
                     type="text"
                     placeholder="Log note for audit trail..."
                     value={statusNote}
                     onChange={(e) => setStatusNote(e.target.value)}
-                    className="w-full text-sm border border-slate-300 rounded-xl p-2.5"
+                    className="w-full text-sm border border-[#DCD6F5] rounded-xl p-2.5 focus:outline-none focus:border-[#6655C8]"
                   />
                 </div>
 
                 <button
                   type="button"
                   onClick={handleSubmitStatus}
-                  className="w-full py-2.5 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm"
+                  className="w-full py-2.5 rounded-xl text-sm font-bold bg-[#6655C8] hover:bg-[#5846B7] text-white shadow-sm"
                 >
                   Update Return Status
                 </button>
@@ -562,7 +562,7 @@ export default function AdminReturnManagement({
             {/* TAB 4: RECORD INSPECTION */}
             {actionTab === 'INSPECT' && (
               <div className="space-y-4">
-                <div className="p-3 bg-teal-50 border border-teal-200 rounded-xl text-xs text-teal-900">
+                <div className="p-3 bg-[#F3F0FF] border border-[#DCD6F5] rounded-xl text-xs text-[#25233A]">
                   Record physical product inspection at the warehouse hub. Determine item condition, restock eligibility, and the approved refund amount.
                 </div>
 
@@ -627,7 +627,7 @@ export default function AdminReturnManagement({
                 <button
                   type="button"
                   onClick={handleSubmitInspection}
-                  className="w-full py-2.5 rounded-xl text-sm font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-sm"
+                  className="w-full py-2.5 rounded-xl text-sm font-bold bg-[#6655C8] hover:bg-[#5846B7] text-white shadow-sm"
                 >
                   Record Inspection & Complete Evaluation
                 </button>
@@ -637,19 +637,19 @@ export default function AdminReturnManagement({
             {/* TAB 5: EXECUTE REFUND */}
             {actionTab === 'REFUND' && (
               <div className="space-y-4">
-                <div className="p-3 bg-purple-50 border border-purple-200 rounded-xl text-xs text-purple-900">
-                  <span className="font-bold">CRITICAL SEPARATION RULE:</span> Approval of a return does NOT execute the refund. Execute the refund below once verified through your payment provider or recorded manual bank transfer.
+                <div className="p-3 bg-[#F3F0FF] border border-[#DCD6F5] rounded-xl text-xs text-[#25233A]">
+                  <span className="font-bold text-[#6655C8]">CRITICAL SEPARATION RULE:</span> Approval of a return does NOT execute the refund. Execute the refund below once verified through your payment provider or recorded manual bank transfer.
                 </div>
 
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between">
+                <div className="bg-[#F8F8FC] border border-[#EAE9F1] rounded-xl p-4 flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-slate-500 block">Total Approved Refund to Customer:</span>
-                    <span className="text-xl font-extrabold text-emerald-600">
+                    <span className="text-xs text-[#747287] block">Total Approved Refund to Customer:</span>
+                    <span className="text-xl font-extrabold text-[#15803D]">
                       {formatLKR(selectedReturn.approvedRefundAmount || selectedReturn.originalItemAmount)}
                     </span>
                   </div>
 
-                  <span className="text-xs px-2.5 py-1 bg-purple-100 text-purple-800 border border-purple-300 font-bold rounded-lg">
+                  <span className="text-xs px-2.5 py-1 bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5] font-bold rounded-lg">
                     Refund Status: {selectedReturn.refundStatus || 'PENDING'}
                   </span>
                 </div>

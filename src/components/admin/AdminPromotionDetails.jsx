@@ -123,10 +123,10 @@ export default function AdminPromotionDetails({
   const getStatusBadge = (status) => {
     const config = {
       ACTIVE: { bg: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: 'Active' },
-      SCHEDULED: { bg: 'bg-blue-50 text-blue-700 border-blue-200', label: 'Scheduled' },
+      SCHEDULED: { bg: 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]', label: 'Scheduled' },
       PAUSED: { bg: 'bg-amber-50 text-amber-700 border-amber-200', label: 'Paused' },
       EXPIRED: { bg: 'bg-zinc-100 text-zinc-600 border-zinc-200', label: 'Expired' },
-      PENDING_APPROVAL: { bg: 'bg-purple-50 text-purple-700 border-purple-200', label: 'Pending Review' },
+      PENDING_APPROVAL: { bg: 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]', label: 'Pending Review' },
       REJECTED: { bg: 'bg-red-50 text-red-700 border-red-200', label: 'Rejected' },
       DRAFT: { bg: 'bg-zinc-50 text-zinc-600 border-zinc-200', label: 'Draft' },
       ARCHIVED: { bg: 'bg-zinc-100 text-zinc-500 border-zinc-200', label: 'Archived' }
@@ -151,7 +151,7 @@ export default function AdminPromotionDetails({
               <span
                 className={`px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase ${
                   promotion.fundingType === 'PLATFORM'
-                    ? 'bg-violet-100 text-violet-800'
+                    ? 'bg-[#F3F0FF] text-[#25233A]'
                     : 'bg-amber-100 text-amber-800'
                 }`}
               >

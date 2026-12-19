@@ -171,7 +171,7 @@ export default function AdminCustomersView({ onShowToast }) {
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#747287]">
               Total Customers
             </span>
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-[#6655C8] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center">
               <Users className="w-4 h-4" />
             </div>
           </div>
@@ -222,11 +222,11 @@ export default function AdminCustomersView({ onShowToast }) {
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#747287]">
               Purchasing Customers
             </span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center">
               <ShoppingBag className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-2 text-xl font-black text-blue-700">
+          <div className="mt-2 text-xl font-black text-[#6655C8]">
             {analytics?.customersWithOrdersCount ?? 0}
           </div>
           <span className="text-[10px] text-[#747287] font-semibold mt-1 block">

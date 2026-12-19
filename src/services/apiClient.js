@@ -7,7 +7,7 @@ const TOKEN_STORAGE_KEY = 'kc_auth_token';
 
 class ApiClient {
   constructor() {
-    this.baseURL = import.meta.env.VITE_API_URL || '/api/v1';
+    this.baseURL = import.meta.env?.VITE_API_URL || '/api/v1';
     this.unauthorizedHandlers = new Set();
   }
 
@@ -134,16 +134,35 @@ class ApiClient {
         this.notifyUnauthorized();
       }
 
-      const errorMessage =
+      const validationDetails = Array.isArray(responseData?.errors)
+        ? responseData.errors
+        : Array.isArray(responseData?.error?.details)
+        ? responseData.error.details
+        : Array.isArray(responseData?.details)
+        ? responseData.details
+        : null;
+
+      let errorMessage =
         responseData?.error?.message ||
         responseData?.message ||
         `Request failed with status ${response.status}`;
+
+      if (validationDetails && validationDetails.length > 0 && errorMessage === 'Validation failed') {
+        const formattedIssues = validationDetails
+          .map((item) => (item?.path ? `${item.path}: ${item.message}` : item?.message))
+          .filter(Boolean)
+          .join('; ');
+        if (formattedIssues) {
+          errorMessage = `Validation failed: ${formattedIssues}`;
+        }
+      }
 
       const error = new Error(errorMessage);
       error.status = response.status;
       error.code = responseData?.error?.code || responseData?.code || 'API_ERROR';
       error.data = responseData?.data || null;
-      error.details = responseData?.error?.details || responseData?.details || null;
+      error.details = validationDetails;
+      error.errors = validationDetails;
       throw error;
     }
 
@@ -197,6 +216,39 @@ class ApiClient {
       method: 'POST',
       body: formData
     });
+  }
+
+  async getBlob(endpoint) {
+    const url = endpoint.startsWith('http')
+      ? endpoint
+      : `${this.baseURL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+
+    const headers = {};
+    const token = this.getToken();
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers,
+      credentials: 'include'
+    });
+
+    if (!response.ok) {
+      let message = `Failed to retrieve document (status ${response.status})`;
+      try {
+        const errJson = await response.json();
+        message = errJson?.message || errJson?.error?.message || message;
+      } catch {
+        // non-JSON response
+      }
+      const error = new Error(message);
+      error.status = response.status;
+      throw error;
+    }
+
+    return response.blob();
   }
 }
 

@@ -546,7 +546,7 @@ export default function ProductReviewModal({ product, onClose, onRefresh, onShow
                               : entry.action === 'CHANGES_REQUESTED'
                               ? 'bg-amber-50 text-amber-700 border border-amber-200'
                               : entry.action === 'RESUBMITTED'
-                              ? 'bg-purple-50 text-purple-700 border border-purple-200'
+                              ? 'bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5]'
                               : 'bg-slate-100 text-slate-700'
                           }`}>
                             {entry.action}

@@ -196,7 +196,7 @@ export default function AdminSellerWalletsView({ onShowToast }) {
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#747287]">
               Total Settled Payouts
             </span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
@@ -213,7 +213,7 @@ export default function AdminSellerWalletsView({ onShowToast }) {
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#747287]">
               Active Merchants
             </span>
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-[#6655C8] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center">
               <Building2 className="w-4 h-4" />
             </div>
           </div>
@@ -308,7 +308,7 @@ export default function AdminSellerWalletsView({ onShowToast }) {
                         {formatLKR(w.grossProductSales || 0)}
                       </td>
 
-                      <td className="py-3 px-4 text-right whitespace-nowrap font-mono text-teal-700">
+                      <td className="py-3 px-4 text-right whitespace-nowrap font-mono text-[#6655C8]">
                         {formatLKR(w.courierReimbursements || 0)}
                       </td>
 
@@ -431,7 +431,7 @@ export default function AdminSellerWalletsView({ onShowToast }) {
                       </div>
                       <div className="flex justify-between py-1 border-b border-[#F3F0FF]">
                         <span className="text-[#747287]">100% Courier Reimbursement:</span>
-                        <span className="font-mono font-bold text-teal-700">
+                        <span className="font-mono font-bold text-[#6655C8]">
                           + {formatLKR(sellerDetails?.breakdown?.courierReimbursement || selectedSeller.courierReimbursements || 0)}
                         </span>
                       </div>

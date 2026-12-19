@@ -28,6 +28,23 @@ export default function SellerKycReviewModal({ sellerId, onClose, onSuccess, onS
   const [docNotes, setDocNotes] = useState('');
   const [requestedDocs, setRequestedDocs] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loadingDocId, setLoadingDocId] = useState(null);
+
+  const handleOpenDocument = async (fileId) => {
+    if (!fileId) return;
+    setLoadingDocId(fileId);
+    setError(null);
+    try {
+      const blob = await adminService.getSellerKycDocumentBlob(sellerId, fileId);
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank', 'noopener,noreferrer');
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    } catch (err) {
+      setError(err?.message || 'Failed to open KYC document');
+    } finally {
+      setLoadingDocId(null);
+    }
+  };
 
   const fetchKyc = async () => {
     setLoading(true);
@@ -53,8 +70,9 @@ export default function SellerKycReviewModal({ sellerId, onClose, onSuccess, onS
     setIsSubmitting(true);
     setError(null);
     try {
+      const parsedCommission = commissionRate === '' || commissionRate === null ? 10 : Number(commissionRate);
       const res = await adminService.approveSellerKyc(sellerId, {
-        commissionRate: Number(commissionRate) || 10,
+        commissionRate: Number.isFinite(parsedCommission) ? parsedCommission : 10,
         notes: approvalNotes.trim()
       });
       onShowToast?.(`Seller application approved! Seller ID: ${res.seller?.sellerIdNumber || 'Assigned'}`, 'success');
@@ -208,7 +226,7 @@ export default function SellerKycReviewModal({ sellerId, onClose, onSuccess, onS
                 <div><span className="text-[#747287]">Bank:</span> {bankInfo?.bankName || 'N/A'}</div>
                 <div><span className="text-[#747287]">Branch:</span> {bankInfo?.branchName || 'N/A'}</div>
                 <div><span className="text-[#747287]">Holder:</span> {bankInfo?.accountHolderName || 'N/A'}</div>
-                <div><span className="text-[#747287]">Account:</span> {bankInfo?.maskedAccountNumber || '****'}</div>
+                <div><span className="text-[#747287]">Account:</span> {bankInfo?.maskedAccountNumber || bankInfo?.accountNumber || '****'}</div>
               </div>
             </div>
           </div>
@@ -230,15 +248,15 @@ export default function SellerKycReviewModal({ sellerId, onClose, onSuccess, onS
                   </span>
                 </div>
                 {kycInfo?.nicFrontDocument?.fileId ? (
-                  <a
-                    href={`/api/v1/sellers/documents/${kycInfo.nicFrontDocument.fileId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center space-x-1 py-1.5 px-3 rounded-xl bg-[#F3F0FF] text-[#6655C8] hover:bg-[#DCD6F5] text-xs font-semibold transition-all"
+                  <button
+                    type="button"
+                    disabled={loadingDocId === kycInfo.nicFrontDocument.fileId}
+                    onClick={() => handleOpenDocument(kycInfo.nicFrontDocument.fileId)}
+                    className="inline-flex items-center justify-center space-x-1 py-1.5 px-3 rounded-xl bg-[#F3F0FF] text-[#6655C8] hover:bg-[#DCD6F5] text-xs font-semibold transition-all disabled:opacity-50"
                   >
-                    <span>View Document</span>
+                    <span>{loadingDocId === kycInfo.nicFrontDocument.fileId ? 'Opening...' : 'View Document'}</span>
                     <ExternalLink className="w-3 h-3" />
-                  </a>
+                  </button>
                 ) : (
                   <span className="text-[11px] text-amber-600 font-medium">Not provided</span>
                 )}
@@ -251,15 +269,15 @@ export default function SellerKycReviewModal({ sellerId, onClose, onSuccess, onS
                   <span className="text-[10px] text-[#747287]">Barcode & Address scan</span>
                 </div>
                 {kycInfo?.nicBackDocument?.fileId ? (
-                  <a
-                    href={`/api/v1/sellers/documents/${kycInfo.nicBackDocument.fileId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center space-x-1 py-1.5 px-3 rounded-xl bg-[#F3F0FF] text-[#6655C8] hover:bg-[#DCD6F5] text-xs font-semibold transition-all"
+                  <button
+                    type="button"
+                    disabled={loadingDocId === kycInfo.nicBackDocument.fileId}
+                    onClick={() => handleOpenDocument(kycInfo.nicBackDocument.fileId)}
+                    className="inline-flex items-center justify-center space-x-1 py-1.5 px-3 rounded-xl bg-[#F3F0FF] text-[#6655C8] hover:bg-[#DCD6F5] text-xs font-semibold transition-all disabled:opacity-50"
                   >
-                    <span>View Document</span>
+                    <span>{loadingDocId === kycInfo.nicBackDocument.fileId ? 'Opening...' : 'View Document'}</span>
                     <ExternalLink className="w-3 h-3" />
-                  </a>
+                  </button>
                 ) : (
                   <span className="text-[11px] text-amber-600 font-medium">Not provided</span>
                 )}
@@ -274,23 +292,60 @@ export default function SellerKycReviewModal({ sellerId, onClose, onSuccess, onS
                   </span>
                 </div>
                 {kycInfo?.businessRegistrationDocument?.fileId ? (
-                  <a
-                    href={`/api/v1/sellers/documents/${kycInfo.businessRegistrationDocument.fileId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center space-x-1 py-1.5 px-3 rounded-xl bg-[#F3F0FF] text-[#6655C8] hover:bg-[#DCD6F5] text-xs font-semibold transition-all"
+                  <button
+                    type="button"
+                    disabled={loadingDocId === kycInfo.businessRegistrationDocument.fileId}
+                    onClick={() => handleOpenDocument(kycInfo.businessRegistrationDocument.fileId)}
+                    className="inline-flex items-center justify-center space-x-1 py-1.5 px-3 rounded-xl bg-[#F3F0FF] text-[#6655C8] hover:bg-[#DCD6F5] text-xs font-semibold transition-all disabled:opacity-50"
                   >
-                    <span>View Certificate</span>
+                    <span>{loadingDocId === kycInfo.businessRegistrationDocument.fileId ? 'Opening...' : 'View Certificate'}</span>
                     <ExternalLink className="w-3 h-3" />
-                  </a>
+                  </button>
                 ) : (
                   <span className="text-[11px] text-[#747287]">Individual / Unregistered</span>
                 )}
               </div>
             </div>
+
+            {kycInfo?.additionalDocuments?.length > 0 && (
+              <div className="pt-2 space-y-2">
+                <span className="text-[11px] font-bold text-[#747287]">Additional Supporting Documents</span>
+                <div className="flex flex-wrap gap-2">
+                  {kycInfo.additionalDocuments.map((doc, idx) => (
+                    <button
+                      key={doc.fileId || idx}
+                      type="button"
+                      disabled={loadingDocId === doc.fileId}
+                      onClick={() => handleOpenDocument(doc.fileId)}
+                      className="inline-flex items-center space-x-1.5 py-1.5 px-3 rounded-xl bg-[#F3F0FF] text-[#6655C8] hover:bg-[#DCD6F5] text-xs font-semibold border border-[#DCD6F5]"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>{doc.originalName || doc.documentType || 'Supporting File'}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Action Decision Selector */}
+          {kycData?.status === 'APPROVED' ? (
+            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs text-emerald-900">
+              <div className="flex items-center space-x-2.5">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                <div>
+                  <div className="font-bold">KYC Verified &amp; Merchant Approved</div>
+                  <div className="text-[11px] text-emerald-800">
+                    Seller ID: <span className="font-mono font-bold">{kycData?.sellerIdNumber || 'Assigned'}</span>
+                    {kycData?.commissionRate !== null && kycData?.commissionRate !== undefined
+                      ? ` • Commission: ${kycData.commissionRate}%`
+                      : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
           <div className="p-4 rounded-2xl bg-[#F8F8FC] border border-[#DCD6F5] space-y-3">
             <h4 className="text-xs font-bold text-[#25233A] uppercase tracking-wider">
               Verification Decision & Actions
@@ -459,6 +514,7 @@ export default function SellerKycReviewModal({ sellerId, onClose, onSuccess, onS
               </div>
             )}
           </div>
+          )}
         </div>
 
         {/* Footer */}

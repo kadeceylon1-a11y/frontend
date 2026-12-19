@@ -156,30 +156,30 @@ export default function AdminPayoutManagement({
       </div>
 
       {/* Financial Formula Info Banner */}
-      <div className="bg-slate-900 text-white rounded-2xl p-4 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-slate-800">
+      <div className="bg-white text-[#25233A] rounded-2xl p-4 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-[#DCD6F5]">
         <div className="space-y-1">
-          <span className="text-xs font-bold text-amber-400 uppercase tracking-wider block">
+          <span className="text-xs font-bold text-[#6655C8] uppercase tracking-wider block">
             Statutory Financial Formula
           </span>
-          <p className="text-sm font-semibold text-slate-100">
+          <p className="text-sm font-semibold text-[#25233A]">
             Net Seller Payout = Eligible Sales - Marketplace Commission - Refund Adjustments - Other Adjustments + Previous Balance
           </p>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#747287]">
             Orders with active/unresolved return claims are automatically held to protect marketplace funds.
           </p>
         </div>
 
-        <div className="flex items-center space-x-4 bg-slate-800/80 px-4 py-2.5 rounded-xl border border-slate-700 shrink-0">
+        <div className="flex items-center space-x-4 bg-[#F3F0FF] px-4 py-2.5 rounded-xl border border-[#DCD6F5] shrink-0">
           <div>
-            <span className="text-xs text-slate-400 block">Total Net Payable</span>
-            <span className="text-lg font-bold text-amber-400">
+            <span className="text-xs text-[#747287] block">Total Net Payable</span>
+            <span className="text-lg font-bold text-[#6655C8]">
               {formatLKR(settlements.reduce((sum, s) => sum + s.netPayable, 0))}
             </span>
           </div>
-          <div className="h-8 w-px bg-slate-700"></div>
+          <div className="h-8 w-px bg-[#DCD6F5]"></div>
           <div>
-            <span className="text-xs text-slate-400 block">Total Paid Out</span>
-            <span className="text-lg font-bold text-emerald-400">
+            <span className="text-xs text-[#747287] block">Total Paid Out</span>
+            <span className="text-lg font-bold text-[#15803D]">
               {formatLKR(settlements.reduce((sum, s) => sum + (s.amountPaid || 0), 0))}
             </span>
           </div>
@@ -188,7 +188,7 @@ export default function AdminPayoutManagement({
 
       {/* Status Filter Tabs */}
       <div className="flex items-center space-x-2 overflow-x-auto pb-1">
-        <Filter className="w-4 h-4 text-slate-400 shrink-0" />
+        <Filter className="w-4 h-4 text-[#747287] shrink-0" />
         {[
           { key: 'ALL', label: 'All Payouts' },
           { key: 'PENDING', label: 'Pending' },
@@ -200,7 +200,9 @@ export default function AdminPayoutManagement({
             key={tab.key}
             onClick={() => setStatusFilter(tab.key)}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-              statusFilter === tab.key ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              statusFilter === tab.key
+                ? 'bg-[#6655C8] text-white'
+                : 'bg-[#F8F8FC] text-[#747287] border border-[#EAE9F1] hover:bg-[#F3F0FF] hover:text-[#6655C8]'
             }`}
           >
             {tab.label}
@@ -316,7 +318,7 @@ export default function AdminPayoutManagement({
                         {s.status === 'PENDING' && (
                           <button
                             onClick={() => onApproveSettlement(s._id)}
-                            className="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-semibold"
+                            className="px-2.5 py-1 rounded bg-[#6655C8] hover:bg-[#5846B7] text-white font-semibold"
                           >
                             Approve
                           </button>
@@ -891,7 +893,7 @@ export default function AdminPayoutManagement({
               <button
                 type="button"
                 onClick={() => setShowPrintableStatement(false)}
-                className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold"
+                className="px-4 py-2 bg-[#6655C8] hover:bg-[#5846B7] text-white rounded-xl text-xs font-bold"
               >
                 Close Statement
               </button>

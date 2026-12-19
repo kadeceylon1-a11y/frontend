@@ -20,16 +20,16 @@ import adminService from '../../services/adminService';
 
 const STATUS_CONFIG = {
   OPEN: { label: 'Open', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  IN_PROGRESS: { label: 'In Progress', bg: 'bg-blue-50 text-blue-700 border-blue-200' },
+  IN_PROGRESS: { label: 'In Progress', bg: 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]' },
   WAITING_FOR_CUSTOMER: { label: 'Awaiting Customer', bg: 'bg-amber-50 text-amber-700 border-amber-200' },
-  WAITING_FOR_SELLER: { label: 'Awaiting Seller', bg: 'bg-purple-50 text-purple-700 border-purple-200' },
+  WAITING_FOR_SELLER: { label: 'Awaiting Seller', bg: 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]' },
   RESOLVED: { label: 'Resolved', bg: 'bg-gray-100 text-gray-700 border-gray-300' },
   CLOSED: { label: 'Closed', bg: 'bg-gray-200 text-gray-600 border-gray-300' }
 };
 
 const PRIORITY_CONFIG = {
   LOW: { label: 'Low', bg: 'bg-gray-100 text-gray-700 border-gray-200' },
-  MEDIUM: { label: 'Medium', bg: 'bg-blue-50 text-blue-700 border-blue-200' },
+  MEDIUM: { label: 'Medium', bg: 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]' },
   HIGH: { label: 'High', bg: 'bg-amber-50 text-amber-800 border-amber-200' },
   URGENT: { label: 'Urgent', bg: 'bg-rose-50 text-rose-700 border-rose-200' }
 };
@@ -534,7 +534,7 @@ export default function AdminSupportTicketDetails({ ticketId, onClose, onUpdated
                     <div>
                       <span className="text-[#747287] block text-[11px]">Linked Seller</span>
                       <div className="flex items-center gap-1 text-[#25233A]">
-                        <Building className="w-3.5 h-3.5 text-purple-600" />
+                        <Building className="w-3.5 h-3.5 text-[#6655C8]" />
                         <span>{ticket.seller?.shopName || 'Seller'}</span>
                       </div>
                     </div>

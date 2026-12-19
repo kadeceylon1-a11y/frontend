@@ -3,18 +3,11 @@ import { Link } from 'react-router-dom';
 import sellerPortalService from '../../services/sellerPortalService.js';
 import {
   Store,
-  UploadCloud,
   Save,
   CheckCircle2,
   AlertCircle,
   ExternalLink,
-  ShieldCheck,
-  FileText,
-  MapPin,
-  Share2,
-  Image as ImageIcon,
-  Loader2,
-  Info
+  Loader2
 } from 'lucide-react';
 
 export default function SellerStoreSettingsView() {
@@ -28,19 +21,23 @@ export default function SellerStoreSettingsView() {
 
   const [formData, setFormData] = useState({
     storeName: '',
-    description: '',
-    logo: '',
-    bannerImage: '',
+    storeDescription: '',
+    storeLogo: '',
+    storeBanner: '',
+    businessPhone: '',
+    businessEmail: '',
     businessAddress: {
       street: '',
       city: '',
       district: '',
-      postalCode: ''
+      province: '',
+      postalCode: '',
+      country: 'Sri Lanka'
     },
     storePolicies: {
-      shippingPolicy: 'Direct courier dispatch within 1-2 business days across Sri Lanka.',
-      returnPolicy: '7-day inspection return policy via Kade Ceylon Colombo hub.',
-      warrantyPolicy: 'Authenticity guaranteed on all verified artisanal & horology listings.'
+      shippingPolicy: '',
+      returnPolicy: '',
+      warrantyPolicy: ''
     },
     socialLinks: {
       facebook: '',
@@ -48,6 +45,36 @@ export default function SellerStoreSettingsView() {
       whatsapp: ''
     }
   });
+
+  const populateFormFromProfile = (data) => {
+    const appSocials = data.application?.additionalInfo?.socialLinks || {};
+    setFormData({
+      storeName: data.storeName || '',
+      storeDescription: data.storeDescription || '',
+      storeLogo: data.storeLogo || '',
+      storeBanner: data.storeBanner || '',
+      businessPhone: data.businessPhone || '',
+      businessEmail: data.businessEmail || '',
+      businessAddress: {
+        street: data.businessAddress?.street || '',
+        city: data.businessAddress?.city || '',
+        district: data.businessAddress?.district || '',
+        province: data.businessAddress?.province || '',
+        postalCode: data.businessAddress?.postalCode || '',
+        country: data.businessAddress?.country || 'Sri Lanka'
+      },
+      storePolicies: {
+        shippingPolicy: data.storePolicies?.shippingPolicy || '',
+        returnPolicy: data.storePolicies?.returnPolicy || '',
+        warrantyPolicy: data.storePolicies?.warrantyPolicy || ''
+      },
+      socialLinks: {
+        facebook: data.socialLinks?.facebook || appSocials.facebook || '',
+        instagram: data.socialLinks?.instagram || appSocials.instagram || '',
+        whatsapp: data.socialLinks?.whatsapp || ''
+      }
+    });
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -58,34 +85,7 @@ export default function SellerStoreSettingsView() {
         const data = await sellerPortalService.getMyProfile();
         if (isMounted && data) {
           setProfile(data);
-          setFormData({
-            storeName: data.storeName || '',
-            description: data.description || '',
-            logo: data.logo || '',
-            bannerImage: data.bannerImage || '',
-            businessAddress: {
-              street: data.businessAddress?.street || '',
-              city: data.businessAddress?.city || '',
-              district: data.businessAddress?.district || '',
-              postalCode: data.businessAddress?.postalCode || ''
-            },
-            storePolicies: {
-              shippingPolicy:
-                data.storePolicies?.shippingPolicy ||
-                'Direct courier dispatch within 1-2 business days across Sri Lanka.',
-              returnPolicy:
-                data.storePolicies?.returnPolicy ||
-                '7-day inspection return policy via Kade Ceylon Colombo hub.',
-              warrantyPolicy:
-                data.storePolicies?.warrantyPolicy ||
-                'Authenticity guaranteed on all verified artisanal & horology listings.'
-            },
-            socialLinks: {
-              facebook: data.socialLinks?.facebook || '',
-              instagram: data.socialLinks?.instagram || '',
-              whatsapp: data.socialLinks?.whatsapp || ''
-            }
-          });
+          populateFormFromProfile(data);
         }
       } catch (err) {
         console.error('Failed to load store settings:', err);
@@ -103,6 +103,13 @@ export default function SellerStoreSettingsView() {
 
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleAddressChange = (field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      businessAddress: { ...prev.businessAddress, [field]: value }
+    }));
   };
 
   const handlePolicyChange = (field, value) => {
@@ -124,13 +131,14 @@ export default function SellerStoreSettingsView() {
     const isLogo = type === 'logo';
     if (isLogo) setUploadingLogo(true);
     else setUploadingBanner(true);
+    setErrorMessage(null);
 
     try {
       const res = await sellerPortalService.uploadImage(file);
       const url = res?.url || (res?.file && res.file.url) || '';
       if (url) {
-        setFormData((prev) => ({ ...prev, [isLogo ? 'logo' : 'bannerImage']: url }));
-        setSuccessMessage(`${isLogo ? 'Logo' : 'Banner'} uploaded successfully.`);
+        setFormData((prev) => ({ ...prev, [isLogo ? 'storeLogo' : 'storeBanner']: url }));
+        setSuccessMessage(`${isLogo ? 'Logo' : 'Banner'} uploaded. Click "Save Storefront Settings" to publish.`);
       }
     } catch (err) {
       console.error('Failed to upload image:', err);
@@ -148,13 +156,48 @@ export default function SellerStoreSettingsView() {
     setSuccessMessage(null);
 
     try {
-      await sellerPortalService.updateMyProfile({
-        description: formData.description,
-        logo: formData.logo,
-        bannerImage: formData.bannerImage,
-        storePolicies: formData.storePolicies,
-        socialLinks: formData.socialLinks
-      });
+      const payload = {
+        storeDescription: formData.storeDescription.trim(),
+        storeLogo: formData.storeLogo.trim(),
+        storeBanner: formData.storeBanner.trim(),
+        storePolicies: {
+          shippingPolicy: formData.storePolicies.shippingPolicy.trim(),
+          returnPolicy: formData.storePolicies.returnPolicy.trim(),
+          warrantyPolicy: formData.storePolicies.warrantyPolicy.trim()
+        },
+        socialLinks: {
+          facebook: formData.socialLinks.facebook.trim(),
+          instagram: formData.socialLinks.instagram.trim(),
+          whatsapp: formData.socialLinks.whatsapp.trim()
+        }
+      };
+
+      if (formData.businessPhone.trim()) {
+        payload.businessPhone = formData.businessPhone.trim();
+      }
+      if (formData.businessEmail.trim()) {
+        payload.businessEmail = formData.businessEmail.trim();
+      }
+      if (
+        formData.businessAddress.street.trim() &&
+        formData.businessAddress.city.trim() &&
+        formData.businessAddress.district.trim()
+      ) {
+        payload.businessAddress = {
+          street: formData.businessAddress.street.trim(),
+          city: formData.businessAddress.city.trim(),
+          district: formData.businessAddress.district.trim(),
+          province: formData.businessAddress.province.trim(),
+          postalCode: formData.businessAddress.postalCode.trim(),
+          country: formData.businessAddress.country.trim() || 'Sri Lanka'
+        };
+      }
+
+      const updated = await sellerPortalService.updateMyProfile(payload);
+      if (updated) {
+        setProfile(updated);
+        populateFormFromProfile(updated);
+      }
 
       setSuccessMessage('Storefront settings & policies updated successfully!');
     } catch (err) {
@@ -166,6 +209,7 @@ export default function SellerStoreSettingsView() {
   };
 
   const storeSlug =
+    profile?.storeSlug ||
     profile?.slug ||
     formData.storeName?.toLowerCase().replace(/[^a-z0-9]+/g, '-') ||
     'store';
@@ -188,7 +232,7 @@ export default function SellerStoreSettingsView() {
             Storefront Settings &amp; Branding
           </h1>
           <p className="text-xs text-[#747287] mt-1">
-            Customize your public store page, shipping policies, and customer presentation.
+            Customize your public store page, contact details, shipping policies, and customer presentation.
           </p>
         </div>
 
@@ -248,9 +292,9 @@ export default function SellerStoreSettingsView() {
               </label>
               <textarea
                 rows={3}
-                value={formData.description}
-                onChange={(e) => handleInputChange('description', e.target.value)}
-                placeholder="Tell customers about your store, legacy, sourcing authenticity, and craft..."
+                value={formData.storeDescription}
+                onChange={(e) => handleInputChange('storeDescription', e.target.value)}
+                placeholder="Tell customers about your store, product authenticity, sourcing, and craft..."
                 className="w-full px-4 py-2.5 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A] focus:outline-hidden focus:border-[#6655C8] focus:bg-white"
               />
             </div>
@@ -270,8 +314,8 @@ export default function SellerStoreSettingsView() {
               <span className="text-xs font-bold text-[#25233A] block">Store Logo (1:1 Ratio)</span>
               <div className="flex items-center space-x-4">
                 <div className="w-16 h-16 rounded-2xl border border-[#EAE9F1] bg-[#F8F8FC] flex items-center justify-center overflow-hidden shrink-0">
-                  {formData.logo ? (
-                    <img src={formData.logo} alt="Logo" className="w-full h-full object-cover" />
+                  {formData.storeLogo ? (
+                    <img src={formData.storeLogo} alt="Logo" className="w-full h-full object-cover" />
                   ) : (
                     <Store className="w-7 h-7 text-[#747287]" />
                   )}
@@ -294,8 +338,8 @@ export default function SellerStoreSettingsView() {
             <div className="space-y-3">
               <span className="text-xs font-bold text-[#25233A] block">Cover Banner (Wide)</span>
               <div className="h-16 w-full rounded-2xl border border-[#EAE9F1] bg-[#F8F8FC] flex items-center justify-center overflow-hidden">
-                {formData.bannerImage ? (
-                  <img src={formData.bannerImage} alt="Banner" className="w-full h-full object-cover" />
+                {formData.storeBanner ? (
+                  <img src={formData.storeBanner} alt="Banner" className="w-full h-full object-cover" />
                 ) : (
                   <span className="text-[11px] text-[#747287]">No banner uploaded</span>
                 )}
@@ -315,10 +359,97 @@ export default function SellerStoreSettingsView() {
           </div>
         </div>
 
-        {/* Section 3: Store Policies */}
+        {/* Section 3: Business Contact & Dispatch Address */}
         <div className="space-y-4">
           <div className="pb-3 border-b border-[#EAE9F1]">
-            <h2 className="text-base font-extrabold text-[#25233A]">3. Merchant Store Policies</h2>
+            <h2 className="text-base font-extrabold text-[#25233A]">3. Business Contact &amp; Dispatch Address</h2>
+            <p className="text-[11px] text-[#747287]">Official store contact details and courier pickup location</p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-[#25233A] mb-1">Business Phone</label>
+              <input
+                type="text"
+                placeholder="e.g. 0771234567"
+                value={formData.businessPhone}
+                onChange={(e) => handleInputChange('businessPhone', e.target.value)}
+                className="w-full px-4 py-2.5 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A] focus:outline-hidden focus:border-[#6655C8] focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#25233A] mb-1">Business Email</label>
+              <input
+                type="email"
+                placeholder="e.g. store@example.com"
+                value={formData.businessEmail}
+                onChange={(e) => handleInputChange('businessEmail', e.target.value)}
+                className="w-full px-4 py-2.5 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A] focus:outline-hidden focus:border-[#6655C8] focus:bg-white"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-[#25233A] mb-1">Street Address</label>
+              <input
+                type="text"
+                placeholder="Building, street name, locality"
+                value={formData.businessAddress.street}
+                onChange={(e) => handleAddressChange('street', e.target.value)}
+                className="w-full px-4 py-2.5 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A] focus:outline-hidden focus:border-[#6655C8] focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#25233A] mb-1">City</label>
+              <input
+                type="text"
+                placeholder="e.g. Colombo"
+                value={formData.businessAddress.city}
+                onChange={(e) => handleAddressChange('city', e.target.value)}
+                className="w-full px-4 py-2.5 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A] focus:outline-hidden focus:border-[#6655C8] focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#25233A] mb-1">District</label>
+              <input
+                type="text"
+                placeholder="e.g. Colombo"
+                value={formData.businessAddress.district}
+                onChange={(e) => handleAddressChange('district', e.target.value)}
+                className="w-full px-4 py-2.5 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A] focus:outline-hidden focus:border-[#6655C8] focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#25233A] mb-1">Province</label>
+              <input
+                type="text"
+                placeholder="e.g. Western"
+                value={formData.businessAddress.province}
+                onChange={(e) => handleAddressChange('province', e.target.value)}
+                className="w-full px-4 py-2.5 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A] focus:outline-hidden focus:border-[#6655C8] focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#25233A] mb-1">Postal Code</label>
+              <input
+                type="text"
+                placeholder="e.g. 00300"
+                value={formData.businessAddress.postalCode}
+                onChange={(e) => handleAddressChange('postalCode', e.target.value)}
+                className="w-full px-4 py-2.5 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A] focus:outline-hidden focus:border-[#6655C8] focus:bg-white"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Section 4: Store Policies */}
+        <div className="space-y-4">
+          <div className="pb-3 border-b border-[#EAE9F1]">
+            <h2 className="text-base font-extrabold text-[#25233A]">4. Merchant Store Policies</h2>
             <p className="text-[11px] text-[#747287]">
               Customer expectations for dispatch timelines, return procedures, and warranties
             </p>
@@ -331,9 +462,10 @@ export default function SellerStoreSettingsView() {
               </label>
               <input
                 type="text"
+                placeholder="e.g. Direct courier dispatch within 1-2 business days across Sri Lanka."
                 value={formData.storePolicies.shippingPolicy}
                 onChange={(e) => handlePolicyChange('shippingPolicy', e.target.value)}
-                className="w-full px-4 py-2.5 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A]"
+                className="w-full px-4 py-2.5 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A] focus:outline-hidden focus:border-[#6655C8] focus:bg-white"
               />
             </div>
 
@@ -343,9 +475,10 @@ export default function SellerStoreSettingsView() {
               </label>
               <input
                 type="text"
+                placeholder="e.g. 7-day inspection return policy via Kade Ceylon Colombo hub."
                 value={formData.storePolicies.returnPolicy}
                 onChange={(e) => handlePolicyChange('returnPolicy', e.target.value)}
-                className="w-full px-4 py-2.5 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A]"
+                className="w-full px-4 py-2.5 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A] focus:outline-hidden focus:border-[#6655C8] focus:bg-white"
               />
             </div>
 
@@ -355,18 +488,19 @@ export default function SellerStoreSettingsView() {
               </label>
               <input
                 type="text"
+                placeholder="e.g. 100% authentic products with manufacturer warranty where applicable."
                 value={formData.storePolicies.warrantyPolicy}
                 onChange={(e) => handlePolicyChange('warrantyPolicy', e.target.value)}
-                className="w-full px-4 py-2.5 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A]"
+                className="w-full px-4 py-2.5 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A] focus:outline-hidden focus:border-[#6655C8] focus:bg-white"
               />
             </div>
           </div>
         </div>
 
-        {/* Section 4: Social Links */}
+        {/* Section 5: Social Links */}
         <div className="space-y-4">
           <div className="pb-3 border-b border-[#EAE9F1]">
-            <h2 className="text-base font-extrabold text-[#25233A]">4. Customer Contact &amp; Socials</h2>
+            <h2 className="text-base font-extrabold text-[#25233A]">5. Customer Contact &amp; Socials</h2>
             <p className="text-[11px] text-[#747287]">Links displayed on your public storefront</p>
           </div>
 
@@ -378,7 +512,7 @@ export default function SellerStoreSettingsView() {
                 placeholder="https://facebook.com/..."
                 value={formData.socialLinks.facebook}
                 onChange={(e) => handleSocialChange('facebook', e.target.value)}
-                className="w-full px-3.5 py-2 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A]"
+                className="w-full px-3.5 py-2 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A] focus:outline-hidden focus:border-[#6655C8] focus:bg-white"
               />
             </div>
 
@@ -389,7 +523,7 @@ export default function SellerStoreSettingsView() {
                 placeholder="@handle or URL"
                 value={formData.socialLinks.instagram}
                 onChange={(e) => handleSocialChange('instagram', e.target.value)}
-                className="w-full px-3.5 py-2 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A]"
+                className="w-full px-3.5 py-2 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A] focus:outline-hidden focus:border-[#6655C8] focus:bg-white"
               />
             </div>
 
@@ -400,7 +534,7 @@ export default function SellerStoreSettingsView() {
                 placeholder="+94 77 123 4567"
                 value={formData.socialLinks.whatsapp}
                 onChange={(e) => handleSocialChange('whatsapp', e.target.value)}
-                className="w-full px-3.5 py-2 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A]"
+                className="w-full px-3.5 py-2 text-xs bg-[#F8F8FC] border border-[#EAE9F1] rounded-2xl text-[#25233A] focus:outline-hidden focus:border-[#6655C8] focus:bg-white"
               />
             </div>
           </div>

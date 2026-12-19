@@ -260,10 +260,10 @@ export default function AdminPromotionsView({ onShowToast }) {
   const renderStatusBadge = (status) => {
     const map = {
       ACTIVE: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-      SCHEDULED: 'bg-blue-50 text-blue-700 border-blue-200',
+      SCHEDULED: 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]',
       PAUSED: 'bg-amber-50 text-amber-700 border-amber-200',
       EXPIRED: 'bg-zinc-100 text-zinc-600 border-zinc-200',
-      PENDING_APPROVAL: 'bg-purple-50 text-purple-700 border-purple-200',
+      PENDING_APPROVAL: 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]',
       REJECTED: 'bg-red-50 text-red-700 border-red-200',
       DRAFT: 'bg-zinc-50 text-zinc-600 border-zinc-200',
       ARCHIVED: 'bg-zinc-100 text-zinc-400 border-zinc-200'
@@ -505,7 +505,7 @@ export default function AdminPromotionsView({ onShowToast }) {
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                               promo.fundingType === 'PLATFORM'
-                                ? 'bg-violet-100 text-violet-800'
+                                ? 'bg-[#F3F0FF] text-[#25233A]'
                                 : 'bg-amber-100 text-amber-800'
                             }`}
                           >
@@ -655,7 +655,7 @@ export default function AdminPromotionsView({ onShowToast }) {
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                               c.fundingType === 'PLATFORM'
-                                ? 'bg-violet-100 text-violet-800'
+                                ? 'bg-[#F3F0FF] text-[#25233A]'
                                 : 'bg-amber-100 text-amber-800'
                             }`}
                           >

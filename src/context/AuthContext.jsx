@@ -9,7 +9,9 @@ const ADMIN_ROLES = [
   'ADMIN',
   'SELLER_VERIFICATION_OFFICER',
   'FINANCE_MANAGER',
-  'ORDER_MANAGER'
+  'ORDER_MANAGER',
+  'CUSTOMER_SUPPORT_OFFICER',
+  'MARKETPLACE_STAFF'
 ];
 
 export function AuthProvider({ children }) {
@@ -87,11 +89,15 @@ export function AuthProvider({ children }) {
     return () => unsubscribe();
   }, [initializeAuth]);
 
-  // Login handler
-  const login = async ({ email, password }) => {
+  // Login handler (returns { requiresOtp: true, ... } when SMS OTP is required)
+  const login = async ({ email, password, portal }) => {
     setIsLoading(true);
     try {
-      const result = await authService.login({ email, password });
+      const result = await authService.login({ email, password, portal });
+      if (result?.requiresOtp) {
+        return result;
+      }
+
       const loggedUser = result?.user;
       const authToken = result?.token;
 
@@ -108,6 +114,34 @@ export function AuthProvider({ children }) {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  // Verify SMS Login OTP handler
+  const verifyLoginOtp = async ({ challengeToken, otp }) => {
+    setIsLoading(true);
+    try {
+      const result = await authService.verifyLoginOtp({ challengeToken, otp });
+      const loggedUser = result?.user;
+      const authToken = result?.token;
+
+      setUser(loggedUser);
+      setToken(authToken);
+
+      if (loggedUser) {
+        if (loggedUser.role === 'SELLER' || loggedUser.role === 'CUSTOMER') {
+          await fetchSellerStatus();
+        }
+      }
+
+      return result;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Resend SMS Login OTP handler
+  const resendLoginOtp = async ({ challengeToken }) => {
+    return authService.resendLoginOtp({ challengeToken });
   };
 
   // Register handler
@@ -179,6 +213,8 @@ export function AuthProvider({ children }) {
       sellerProfile,
       sellerApplication,
       login,
+      verifyLoginOtp,
+      resendLoginOtp,
       register,
       logout,
       refreshUser,

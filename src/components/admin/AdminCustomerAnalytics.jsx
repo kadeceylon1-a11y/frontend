@@ -154,11 +154,11 @@ export default function AdminCustomerAnalytics() {
             <p className="text-2xl font-bold text-[#25233A] mt-1">
               {loading ? '...' : (supportData?.totalTickets ?? 0).toLocaleString()}
             </p>
-            <p className="text-[11px] text-blue-600 mt-1 font-medium">
+            <p className="text-[11px] text-[#6655C8] mt-1 font-medium">
               {supportData?.byStatus?.OPEN ?? 0} currently open
             </p>
           </div>
-          <div className="p-3 bg-blue-50 text-blue-600 rounded-xl border border-blue-200">
+          <div className="p-3 bg-[#F3F0FF] text-[#6655C8] rounded-xl border border-[#DCD6F5]">
             <MessageSquare className="w-6 h-6" />
           </div>
         </div>
@@ -184,11 +184,11 @@ export default function AdminCustomerAnalytics() {
             <p className="text-2xl font-bold text-[#25233A] mt-1">
               {loading ? '...' : (returnsData?.totalReturns ?? 0).toLocaleString()}
             </p>
-            <p className="text-[11px] text-purple-600 mt-1 font-medium">
+            <p className="text-[11px] text-[#6655C8] mt-1 font-medium">
               Rs. {(returnsData?.totalRefundedAmount || 0).toLocaleString()} refunded
             </p>
           </div>
-          <div className="p-3 bg-purple-50 text-purple-600 rounded-xl border border-purple-200">
+          <div className="p-3 bg-[#F3F0FF] text-[#6655C8] rounded-xl border border-[#DCD6F5]">
             <RotateCcw className="w-6 h-6" />
           </div>
         </div>
@@ -255,7 +255,7 @@ export default function AdminCustomerAnalytics() {
                     </div>
                     <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
                       <div 
-                        className="bg-purple-600 h-full rounded-full transition-all duration-500" 
+                        className="bg-[#6655C8] h-full rounded-full transition-all duration-500" 
                         style={{ width: `${pct}%` }} 
                       />
                     </div>

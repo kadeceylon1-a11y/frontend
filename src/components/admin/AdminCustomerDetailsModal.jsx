@@ -67,7 +67,7 @@ export default function AdminCustomerDetailsModal({
                   {customer?.status}
                 </span>
                 {customer?.isEmailVerified && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5]">
                     <ShieldCheck className="w-3 h-3 mr-0.5" />
                     Verified
                   </span>
@@ -171,7 +171,7 @@ export default function AdminCustomerDetailsModal({
                   <div className="text-lg font-black text-[#25233A] mt-1">
                     {overview?.totalTickets || 0}
                   </div>
-                  <span className="text-[10px] text-purple-700 font-semibold">Customer cases</span>
+                  <span className="text-[10px] text-[#6655C8] font-semibold">Customer cases</span>
                 </div>
               </div>
 
@@ -277,7 +277,7 @@ export default function AdminCustomerDetailsModal({
                           {formatLKR(o.grandTotal)}
                         </span>
                         <div className="flex items-center space-x-1.5 justify-end mt-0.5">
-                          <span className="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                          <span className="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5]">
                             {o.orderStatus}
                           </span>
                           <span className={`text-[10px] font-semibold px-2 py-0.2 rounded-full ${o.paymentStatus === 'SUCCESS' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
@@ -346,7 +346,7 @@ export default function AdminCustomerDetailsModal({
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-[#6655C8] border border-purple-200">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5]">
                           {t.status}
                         </span>
                         <div className="text-[10px] text-[#747287] mt-1">

@@ -309,7 +309,7 @@ export default function CategoryManagementView({ onShowToast }) {
                       )}
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-[#6655C8] border border-purple-200">
+                      <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5]">
                         <Sliders className="w-3 h-3" />
                         <span>{cat.attributesCount || cat.attributes?.length || 0} Attributes</span>
                       </span>

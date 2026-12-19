@@ -1,5 +1,6 @@
 import { Navigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { getAdminLoginPath, getPublicMarketplaceUrl } from '../../utils/portalHost.js';
 import { Loader2, ShieldAlert } from 'lucide-react';
 
 export default function AdminRoute({ children }) {
@@ -16,7 +17,7 @@ export default function AdminRoute({ children }) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to={getAdminLoginPath()} state={{ from: location }} replace />;
   }
 
   if (!isAdmin) {
@@ -31,7 +32,7 @@ export default function AdminRoute({ children }) {
         </p>
         <div className="pt-2">
           <a
-            href="/"
+            href={getPublicMarketplaceUrl('/')}
             className="inline-block px-4 py-2 bg-[#6655C8] hover:bg-[#5846B7] text-white text-xs font-semibold rounded-xl shadow-xs transition-all"
           >
             Return to Marketplace

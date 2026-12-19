@@ -142,15 +142,15 @@ export default function AdminOrderDetailsModal({ orderId, onClose, onOrderUpdate
       case 'DELIVERED':
         return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'SHIPPED':
-        return 'bg-sky-50 text-sky-700 border-sky-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       case 'PROCESSING':
         return 'bg-amber-50 text-amber-700 border-amber-200';
       case 'CONFIRMED':
-        return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       case 'CANCELLED':
         return 'bg-rose-50 text-rose-700 border-rose-200';
       case 'RETURNED':
-        return 'bg-purple-50 text-purple-700 border-purple-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       default:
         return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
     }
@@ -543,7 +543,7 @@ export default function AdminOrderDetailsModal({ orderId, onClose, onOrderUpdate
                     </div>
                     <div className="p-2.5 rounded-xl bg-[#FAF9FD] border border-[#F3F0FF]">
                       <span className="text-[11px] text-[#747287] block">Seller Disbursements:</span>
-                      <span className="font-bold text-indigo-700">
+                      <span className="font-bold text-[#6655C8]">
                         {formatLKR(financialSummary.sellerPayableTotal)}
                       </span>
                     </div>

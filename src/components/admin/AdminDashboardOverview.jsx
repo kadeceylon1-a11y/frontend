@@ -235,7 +235,7 @@ export default function AdminDashboardOverview() {
           <div className="p-4 rounded-3xl bg-white border border-[#DCD6F5] shadow-xs flex flex-col justify-between hover:border-[#6655C8]/40 transition-all">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-[#747287]">Platform Commission</span>
-              <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center">
                 <Percent className="w-4 h-4" />
               </div>
             </div>
@@ -243,7 +243,7 @@ export default function AdminDashboardOverview() {
               <div className="text-xl font-extrabold text-[#25233A]">
                 {formatLkr(kpis?.platformCommission)}
               </div>
-              <span className="text-[11px] text-indigo-600 font-medium">0% courier fee commission</span>
+              <span className="text-[11px] text-[#6655C8] font-medium">0% courier fee commission</span>
             </div>
           </div>
 
@@ -251,7 +251,7 @@ export default function AdminDashboardOverview() {
           <div className="p-4 rounded-3xl bg-white border border-[#DCD6F5] shadow-xs flex flex-col justify-between hover:border-[#6655C8]/40 transition-all">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-[#747287]">Total Customer Orders</span>
-              <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center">
                 <ShoppingBag className="w-4 h-4" />
               </div>
             </div>
@@ -259,7 +259,7 @@ export default function AdminDashboardOverview() {
               <div className="text-xl font-extrabold text-[#25233A]">
                 {kpis?.totalCustomerOrders || 0}
               </div>
-              <span className="text-[11px] text-blue-600 font-medium">Placed in selected window</span>
+              <span className="text-[11px] text-[#6655C8] font-medium">Placed in selected window</span>
             </div>
           </div>
 
@@ -283,7 +283,7 @@ export default function AdminDashboardOverview() {
           <div className="p-4 rounded-3xl bg-white border border-[#DCD6F5] shadow-xs flex flex-col justify-between hover:border-[#6655C8]/40 transition-all">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-[#747287]">Registered Customers</span>
-              <div className="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center">
                 <Users className="w-4 h-4" />
               </div>
             </div>
@@ -315,7 +315,7 @@ export default function AdminDashboardOverview() {
           <div className="p-4 rounded-3xl bg-white border border-[#DCD6F5] shadow-xs flex flex-col justify-between hover:border-[#6655C8]/40 transition-all">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-[#747287]">Pending Seller Applications</span>
-              <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center">
                 <ShieldCheck className="w-4 h-4" />
               </div>
             </div>
@@ -323,7 +323,7 @@ export default function AdminDashboardOverview() {
               <div className="text-xl font-extrabold text-[#25233A]">
                 {kpis?.pendingSellerApplications || 0}
               </div>
-              <span className="text-[11px] text-purple-600 font-medium">Awaiting KYC verification</span>
+              <span className="text-[11px] text-[#6655C8] font-medium">Awaiting KYC verification</span>
             </div>
           </div>
 
@@ -331,7 +331,7 @@ export default function AdminDashboardOverview() {
           <div className="p-4 rounded-3xl bg-white border border-[#DCD6F5] shadow-xs flex flex-col justify-between hover:border-[#6655C8]/40 transition-all">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-[#747287]">Active Catalog Products</span>
-              <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center">
                 <Package className="w-4 h-4" />
               </div>
             </div>
@@ -690,7 +690,7 @@ export default function AdminDashboardOverview() {
               recentActivity.orders.map((ord) => (
                 <div key={ord._id} className="py-2.5 flex items-center justify-between text-xs">
                   <div className="flex items-center space-x-3">
-                    <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                    <div className="w-7 h-7 rounded-lg bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center font-bold">
                       <ShoppingBag className="w-3.5 h-3.5" />
                     </div>
                     <div>
@@ -722,7 +722,7 @@ export default function AdminDashboardOverview() {
               recentActivity.sellerRegistrations.map((app) => (
                 <div key={app._id} className="py-2.5 flex items-center justify-between text-xs">
                   <div className="flex items-center space-x-3">
-                    <div className="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
+                    <div className="w-7 h-7 rounded-lg bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center font-bold">
                       <Store className="w-3.5 h-3.5" />
                     </div>
                     <div>

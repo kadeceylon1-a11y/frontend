@@ -12,23 +12,48 @@ import {
   FileWarning
 } from 'lucide-react';
 import { sellerService } from '../services/api.js';
+import { useAuth } from '../context/AuthContext.jsx';
+
+const REPLACEMENT_DOC_TYPES = [
+  { value: 'NIC_FRONT', label: 'NIC Front Side' },
+  { value: 'NIC_BACK', label: 'NIC Back Side' },
+  { value: 'BUSINESS_REGISTRATION', label: 'Business Registration Certificate' },
+  { value: 'SUPPORTING', label: 'Additional Supporting Document' }
+];
 
 export default function SellerRegistrationStatus({ onStartRegistration, onGoToDashboard }) {
+  const { refreshUser, refreshSellerStatus } = useAuth();
   const [statusData, setStatusData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [resubmitting, setResubmitting] = useState(false);
   const [resubmitNotes, setResubmitNotes] = useState('');
+  const [replacementDocType, setReplacementDocType] = useState('NIC_BACK');
   const [replacementDoc, setReplacementDoc] = useState(null);
   const [uploadingDoc, setUploadingDoc] = useState(false);
   const [actionMessage, setActionMessage] = useState(null);
 
   const fetchStatus = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const data = await sellerService.getRegistrationStatus();
       setStatusData(data);
+      const reqDocs = data?.application?.additionalInfoRequested?.requestedDocuments || [];
+      if (reqDocs.length > 0) {
+        if (reqDocs.includes('NIC_FRONT')) setReplacementDocType('NIC_FRONT');
+        else if (reqDocs.includes('NIC_BACK')) setReplacementDocType('NIC_BACK');
+        else if (reqDocs.includes('BUSINESS_REGISTRATION')) setReplacementDocType('BUSINESS_REGISTRATION');
+        else setReplacementDocType('SUPPORTING');
+      }
+      if (data?.status === 'APPROVED') {
+        await refreshUser();
+      } else {
+        await refreshSellerStatus();
+      }
     } catch (err) {
       console.error('Failed to fetch seller status:', err);
+      setLoadError(err.message || 'Failed to load seller registration status.');
     } finally {
       setLoading(false);
     }
@@ -36,18 +61,24 @@ export default function SellerRegistrationStatus({ onStartRegistration, onGoToDa
 
   useEffect(() => {
     fetchStatus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleDocumentUpload = async (event) => {
     const file = event.target.files?.[0];
+    event.target.value = '';
     if (!file) return;
 
     setUploadingDoc(true);
+    setActionMessage(null);
     try {
-      const doc = await sellerService.uploadKycDocument(file, 'REPLACEMENT_DOCUMENT');
-      setReplacementDoc(doc);
+      const doc = await sellerService.uploadKycDocument(file, replacementDocType);
+      setReplacementDoc({ ...doc, documentType: replacementDocType });
     } catch (err) {
-      alert(err.message || 'Failed to upload document');
+      setActionMessage({
+        type: 'error',
+        text: err.message || 'Failed to upload document'
+      });
     } finally {
       setUploadingDoc(false);
     }
@@ -55,19 +86,29 @@ export default function SellerRegistrationStatus({ onStartRegistration, onGoToDa
 
   const handleResubmit = async () => {
     if (!resubmitNotes.trim()) {
-      alert('Please enter a short explanation of the updates made');
+      setActionMessage({
+        type: 'error',
+        text: 'Please enter a short explanation of the updates made.'
+      });
       return;
     }
 
     setResubmitting(true);
+    setActionMessage(null);
     try {
       const updatePayload = {
-        resubmissionNotes: resubmitNotes
+        resubmissionNotes: resubmitNotes.trim()
       };
       if (replacementDoc) {
-        updatePayload.kycInfo = {
-          nicBackDocument: replacementDoc
-        };
+        if (replacementDocType === 'NIC_FRONT') {
+          updatePayload.kycInfo = { nicFrontDocument: replacementDoc };
+        } else if (replacementDocType === 'NIC_BACK') {
+          updatePayload.kycInfo = { nicBackDocument: replacementDoc };
+        } else if (replacementDocType === 'BUSINESS_REGISTRATION') {
+          updatePayload.businessInfo = { businessRegistrationDocument: replacementDoc };
+        } else {
+          updatePayload.additionalInfo = { additionalDocuments: [replacementDoc] };
+        }
       }
       await sellerService.resubmitApplication(updatePayload);
       setActionMessage({
@@ -92,6 +133,23 @@ export default function SellerRegistrationStatus({ onStartRegistration, onGoToDa
       <div className="bg-white rounded-2xl p-12 border border-slate-200 shadow-sm text-center">
         <RefreshCw className="w-8 h-8 text-amber-500 animate-spin mx-auto mb-3" />
         <p className="text-sm font-semibold text-slate-700">Loading your registration status...</p>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="max-w-2xl mx-auto bg-white rounded-2xl p-8 border border-rose-200 shadow-sm text-center space-y-4">
+        <XCircle className="w-10 h-10 text-rose-500 mx-auto" />
+        <h2 className="text-lg font-bold text-slate-900">Unable to Load Registration Status</h2>
+        <p className="text-xs text-slate-600">{loadError}</p>
+        <button
+          type="button"
+          onClick={fetchStatus}
+          className="px-5 py-2.5 bg-[#6655C8] hover:bg-[#5846B7] text-white font-bold rounded-xl text-xs transition-all"
+        >
+          Try Again
+        </button>
       </div>
     );
   }
@@ -126,6 +184,7 @@ export default function SellerRegistrationStatus({ onStartRegistration, onGoToDa
 
   const getStatusBadge = (st) => {
     switch (st) {
+      case 'PENDING':
       case 'PENDING_REVIEW':
       case 'UNDER_REVIEW':
         return (
@@ -245,7 +304,11 @@ export default function SellerRegistrationStatus({ onStartRegistration, onGoToDa
               </div>
               <div className="bg-white/80 border border-emerald-200 rounded-xl p-3">
                 <span className="text-slate-500 font-medium">Marketplace Commission Rate</span>
-                <p className="text-slate-900 font-bold text-sm mt-0.5">10.0% Standard</p>
+                <p className="text-slate-900 font-bold text-sm mt-0.5">
+                  {seller?.commissionRate !== null && seller?.commissionRate !== undefined
+                    ? `${seller.commissionRate}% Assigned`
+                    : '10.0% Standard'}
+                </p>
               </div>
             </div>
 
@@ -261,8 +324,8 @@ export default function SellerRegistrationStatus({ onStartRegistration, onGoToDa
           </div>
         )}
 
-        {/* PENDING REVIEW / UNDER REVIEW */}
-        {(currentStatus === 'PENDING_REVIEW' || currentStatus === 'UNDER_REVIEW') && (
+        {/* PENDING / PENDING REVIEW / UNDER REVIEW */}
+        {(currentStatus === 'PENDING' || currentStatus === 'PENDING_REVIEW' || currentStatus === 'UNDER_REVIEW') && (
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 text-amber-950 space-y-3">
             <div className="flex items-start space-x-3">
               <Clock className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
@@ -296,6 +359,22 @@ export default function SellerRegistrationStatus({ onStartRegistration, onGoToDa
                   {app?.additionalInfoRequested?.notes ||
                     seller?.additionalInfoRequested?.notes ||
                     'Please review and update requested documents.'}
+                  {(app?.additionalInfoRequested?.requestedDocuments?.length > 0 ||
+                    seller?.additionalInfoRequested?.requestedDocuments?.length > 0) && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {(app?.additionalInfoRequested?.requestedDocuments ||
+                        seller?.additionalInfoRequested?.requestedDocuments ||
+                        []
+                      ).map((docTag) => (
+                        <span
+                          key={docTag}
+                          className="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-200 text-[10px] font-bold"
+                        >
+                          {docTag.replace(/_/g, ' ')}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -305,6 +384,21 @@ export default function SellerRegistrationStatus({ onStartRegistration, onGoToDa
               <h4 className="font-bold text-slate-900 text-sm">Resubmit Requested Updates</h4>
 
               <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Document Type Being Uploaded
+                </label>
+                <select
+                  value={replacementDocType}
+                  onChange={(e) => setReplacementDocType(e.target.value)}
+                  className="w-full sm:w-72 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 mb-3"
+                >
+                  {REPLACEMENT_DOC_TYPES.map((dt) => (
+                    <option key={dt.value} value={dt.value}>
+                      {dt.label}
+                    </option>
+                  ))}
+                </select>
+
                 <label className="block font-semibold text-slate-700 mb-1">
                   Upload Replacement Document (if requested)
                 </label>
@@ -364,13 +458,13 @@ export default function SellerRegistrationStatus({ onStartRegistration, onGoToDa
 
         {/* REJECTED STATUS */}
         {currentStatus === 'REJECTED' && (
-          <div className="bg-rose-50 border border-rose-200 rounded-xl p-6 text-rose-950 space-y-3">
+          <div className="bg-rose-50 border border-rose-200 rounded-xl p-6 text-rose-950 space-y-4">
             <div className="flex items-start space-x-3">
               <XCircle className="w-6 h-6 text-rose-600 shrink-0 mt-0.5" />
-              <div className="space-y-1 text-xs">
+              <div className="space-y-1 text-xs flex-1">
                 <p className="font-bold text-sm text-rose-900">Application Not Approved</p>
                 <p className="text-rose-800">
-                  Your seller application was reviewed and could not be approved due to compliance or authenticity policies.
+                  Your seller application was reviewed and could not be approved due to compliance or authenticity policies. You may address the feedback below and submit a new application.
                 </p>
                 <div className="bg-white border border-rose-200 rounded-xl p-4 mt-2 text-slate-800">
                   <span className="text-[11px] font-bold text-rose-700 block mb-1">
@@ -379,6 +473,16 @@ export default function SellerRegistrationStatus({ onStartRegistration, onGoToDa
                   {app?.rejectionReason || seller?.rejectionReason || 'Policy criteria not met.'}
                 </div>
               </div>
+            </div>
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={onStartRegistration}
+                className="px-5 py-2.5 bg-[#6655C8] hover:bg-[#5846B7] text-white font-bold rounded-xl text-xs transition-all shadow-xs inline-flex items-center space-x-2"
+              >
+                <span>Submit Updated Application</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
         )}

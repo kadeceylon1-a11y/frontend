@@ -22,11 +22,11 @@ import adminService from '../../services/adminService';
 
 const STATUS_CONFIG = {
   REQUESTED: { label: 'Requested', bg: 'bg-amber-50 text-amber-700 border-amber-200' },
-  APPROVED: { label: 'Approved', bg: 'bg-blue-50 text-blue-700 border-blue-200' },
+  APPROVED: { label: 'Approved', bg: 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]' },
   REJECTED: { label: 'Rejected', bg: 'bg-rose-50 text-rose-700 border-rose-200' },
-  PICKUP_SCHEDULED: { label: 'Pickup Scheduled', bg: 'bg-purple-50 text-purple-700 border-purple-200' },
-  IN_TRANSIT: { label: 'In Transit', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-  RECEIVED: { label: 'Received', bg: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
+  PICKUP_SCHEDULED: { label: 'Pickup Scheduled', bg: 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]' },
+  IN_TRANSIT: { label: 'In Transit', bg: 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]' },
+  RECEIVED: { label: 'Received', bg: 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]' },
   INSPECTION_PASSED: { label: 'Inspection Passed', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   INSPECTION_FAILED: { label: 'Inspection Failed', bg: 'bg-rose-50 text-rose-700 border-rose-200' },
   REFUND_PROCESSING: { label: 'Refund Processing', bg: 'bg-amber-50 text-amber-700 border-amber-200' },
@@ -220,8 +220,8 @@ export default function AdminReturnsManagementView() {
           </p>
         </div>
         <div className="bg-white p-4 rounded-xl border border-[#DCD6F5] shadow-xs">
-          <span className="text-[11px] font-semibold text-blue-600 uppercase tracking-wider block">In Transit / Recv</span>
-          <p className="text-xl font-bold text-blue-600 mt-1">
+          <span className="text-[11px] font-semibold text-[#6655C8] uppercase tracking-wider block">In Transit / Recv</span>
+          <p className="text-xl font-bold text-[#6655C8] mt-1">
             {(analytics?.byStatus?.IN_TRANSIT || 0) + (analytics?.byStatus?.RECEIVED || 0)}
           </p>
         </div>
@@ -232,8 +232,8 @@ export default function AdminReturnsManagementView() {
           </p>
         </div>
         <div className="bg-white p-4 rounded-xl border border-[#DCD6F5] shadow-xs">
-          <span className="text-[11px] font-semibold text-purple-600 uppercase tracking-wider block">Completed Refunds</span>
-          <p className="text-xl font-bold text-purple-600 mt-1">
+          <span className="text-[11px] font-semibold text-[#6655C8] uppercase tracking-wider block">Completed Refunds</span>
+          <p className="text-xl font-bold text-[#6655C8] mt-1">
             {analytics?.byStatus?.REFUNDED ?? '0'}
           </p>
         </div>
@@ -331,7 +331,7 @@ export default function AdminReturnsManagementView() {
                       <div className="text-[10px] text-[#747287]">{ret.customer?.email}</div>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="font-medium text-purple-700">{ret.seller?.shopName || 'Seller'}</div>
+                      <div className="font-medium text-[#6655C8]">{ret.seller?.shopName || 'Seller'}</div>
                     </td>
                     <td className="px-4 py-3 max-w-[160px]">
                       <div className="font-medium truncate">{ret.returnReason}</div>

@@ -16,7 +16,14 @@ export default function ProtectedRoute({ children }) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    const targetPath = `${location.pathname}${location.search || ''}`;
+    return (
+      <Navigate
+        to={`/login?redirect=${encodeURIComponent(targetPath)}`}
+        state={{ from: location }}
+        replace
+      />
+    );
   }
 
   return children ? children : <Outlet />;

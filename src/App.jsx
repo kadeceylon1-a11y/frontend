@@ -11,12 +11,17 @@ import CustomerAccountPage from './components/pages/CustomerAccountPage.jsx';
 import SellerStorefrontPage from './components/pages/SellerStorefrontPage.jsx';
 import AdminReturnManagement from './components/AdminReturnManagement.jsx';
 import AdminPayoutManagement from './components/AdminPayoutManagement.jsx';
-import AdminSellerApplications from './components/AdminSellerApplications.jsx';
 import SellerRegistrationWizard from './components/SellerRegistrationWizard.jsx';
 import SellerRegistrationStatus from './components/SellerRegistrationStatus.jsx';
 import CustomerDashboard from './components/CustomerDashboard.jsx';
 import LoginPage from './components/pages/LoginPage.jsx';
+import AdminLoginPage from './components/pages/AdminLoginPage.jsx';
+import MerchantLoginPage from './components/pages/MerchantLoginPage.jsx';
 import RegisterPage from './components/pages/RegisterPage.jsx';
+import ForgotPasswordPage from './components/pages/ForgotPasswordPage.jsx';
+import ResetPasswordPage from './components/pages/ResetPasswordPage.jsx';
+import VerifyEmailPage from './components/pages/VerifyEmailPage.jsx';
+import Footer from './components/Footer.jsx';
 import NotFoundPage from './components/pages/NotFoundPage.jsx';
 import ProtectedRoute from './components/routes/ProtectedRoute.jsx';
 import AdminRoute from './components/routes/AdminRoute.jsx';
@@ -24,6 +29,7 @@ import SellerRoute from './components/routes/SellerRoute.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import { returnService, payoutService } from './services/api.js';
 import { downloadCsv } from './utils/formatters.js';
+import { getActivePortalHost, PORTAL_TYPES } from './utils/portalHost.js';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 
 // Phase 3: Seller Portal Code-Split Views
@@ -90,13 +96,34 @@ function AdminViewFallback() {
 export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated, isSuperAdmin, isAdmin } = useAuth();
+  const { isAuthenticated, isSuperAdmin, isAdmin, refreshSellerStatus, refreshUser } = useAuth();
 
-  const isAdminRoute = location.pathname.startsWith('/admin');
+  // Always reset viewport scroll to top on route or query changes (preserving explicit #hash links)
+  useEffect(() => {
+    if (location.hash) {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    document.documentElement.scrollTop = 0;
+  }, [location.pathname, location.search, location.hash]);
+
+  const activePortalHost = getActivePortalHost();
+  const isAdminHost = activePortalHost === PORTAL_TYPES.ADMIN;
+  const isMerchantHost = activePortalHost === PORTAL_TYPES.MERCHANT;
+
+  const isAdminRoute = isAdminHost || location.pathname.startsWith('/admin');
+  const isMerchantLoginRoute =
+    location.pathname === '/merchant/login' || location.pathname === '/seller/login';
   const isSellerPortalRoute =
-    location.pathname.startsWith('/seller') &&
-    !location.pathname.startsWith('/seller/onboarding') &&
-    !location.pathname.startsWith('/seller/status');
+    isMerchantHost ||
+    isMerchantLoginRoute ||
+    (location.pathname.startsWith('/seller') &&
+      !location.pathname.startsWith('/seller/onboarding') &&
+      !location.pathname.startsWith('/seller/status'));
   const isPortalRoute = isAdminRoute || isSellerPortalRoute;
 
   const [returns, setReturns] = useState([]);
@@ -194,306 +221,318 @@ export default function App() {
         </div>
       )}
 
+      {/* Skip Link for Keyboard Accessibility */}
+      {!isPortalRoute && (
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+      )}
+
       {/* Top Header Navigation with Search, Categories & Cart Drawer (Hidden on Admin & Seller Portals) */}
       {!isPortalRoute && <Header />}
 
       {/* Main Content Area */}
-      <main className={isPortalRoute ? "flex-1 w-full" : "flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8"}>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={
+          isPortalRoute
+            ? 'flex-1 w-full focus:outline-none'
+            : 'flex-1 max-w-[1400px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 focus:outline-none'
+        }
+      >
         <Routes>
-          {/* Phase 2: Marketplace Homepage */}
-          <Route path="/" element={<HomePage />} />
+          {/* Dedicated Subdomain Root Entrypoints (admin.kadeceylon.lk & merchant.kadeceylon.lk) */}
+          {isAdminHost && (
+            <>
+              <Route path="/" element={<AdminLoginPage />} />
+              <Route path="/login" element={<AdminLoginPage />} />
+              <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+            </>
+          )}
 
-          {/* Phase 2: Product Catalogue & Details */}
-          <Route path="/products" element={<ProductCataloguePage />} />
-          <Route path="/product/:slug" element={<ProductDetailPage />} />
+          {isMerchantHost && (
+            <>
+              <Route path="/" element={<MerchantLoginPage />} />
+              <Route path="/login" element={<MerchantLoginPage />} />
+              <Route path="/merchant/login" element={<MerchantLoginPage />} />
+              <Route path="/seller/login" element={<MerchantLoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/verify-email" element={<VerifyEmailPage />} />
+            </>
+          )}
 
-          {/* Phase 2: Shopping Bag & Multi-Vendor Checkout */}
-          <Route path="/cart" element={<CartPage />} />
-          <Route path="/checkout" element={<CheckoutPage />} />
-          <Route path="/order-success/:orderNumber" element={<OrderSuccessPage />} />
+          {!isAdminHost && !isMerchantHost && (
+            <>
+              {/* Phase 2: Marketplace Homepage */}
+              <Route path="/" element={<HomePage />} />
 
-          {/* Phase 2: Verified Merchant Public Storefront */}
-          <Route path="/store/:slug" element={<SellerStorefrontPage />} />
+              {/* Phase 2: Product Catalogue & Details */}
+              <Route path="/products" element={<ProductCataloguePage />} />
+              <Route path="/product/:slug" element={<ProductDetailPage />} />
 
-          {/* Phase 2: Customer Account, Orders & Wishlist (Guarded) */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/account/*" element={<CustomerAccountPage />} />
-          </Route>
+              {/* Phase 2: Shopping Bag & Multi-Vendor Checkout */}
+              <Route path="/cart" element={<CartPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/order-success/:orderNumber" element={<OrderSuccessPage />} />
 
-          {/* Authentication Routes */}
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+              {/* Phase 2: Verified Merchant Public Storefront */}
+              <Route path="/store/:slug" element={<SellerStorefrontPage />} />
 
-          {/* Customer / Public Marketplace Return Portal */}
-          <Route
-            path="/customer/returns"
-            element={
-              <CustomerDashboard returns={returns} onRequestReturn={handleRequestReturn} />
-            }
-          />
-          <Route path="/returns" element={<Navigate to="/customer/returns" replace />} />
+              {/* Phase 2: Customer Account, Orders & Wishlist (Guarded) */}
+              <Route element={<ProtectedRoute />}>
+                <Route path="/account/*" element={<CustomerAccountPage />} />
+              </Route>
 
-          {/* Seller Onboarding & KYC Status Routes */}
-          <Route
-            path="/seller/onboarding"
-            element={
-              <SellerRegistrationWizard
-                onApplicationSubmitted={() => {
-                  navigate('/seller/status');
-                  showToast('Seller application submitted successfully for Super Admin review!');
-                }}
-                onGoToStatus={() => navigate('/seller/status')}
-              />
-            }
-          />
-          <Route
-            path="/seller/status"
-            element={
-              <SellerRegistrationStatus
-                onStartRegistration={() => navigate('/seller/onboarding')}
-                onGoToDashboard={() => navigate('/seller/dashboard')}
-              />
-            }
-          />
+              {/* Public Customer Authentication Routes (kadeceylon.lk/login) */}
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/verify-email" element={<VerifyEmailPage />} />
 
-          {/* Phase 3: Operational Seller Portal Routes (Guarded: Super Admin Approval Strictly Enforced) */}
-          <Route element={<SellerRoute />}>
-            <Route
-              path="/seller"
-              element={
-                <Suspense fallback={<SellerViewFallback />}>
-                  <SellerPortalLayout />
-                </Suspense>
-              }
-            >
-              <Route index element={<Navigate to="/seller/dashboard" replace />} />
-              <Route path="dashboard" element={<SellerDashboardOverview />} />
-              <Route path="products" element={<SellerProductList />} />
-              <Route path="products/new" element={<SellerProductForm />} />
-              <Route path="products/edit/:id" element={<SellerProductForm />} />
-              <Route path="inventory" element={<SellerInventoryView />} />
-              <Route path="orders" element={<SellerOrdersView />} />
-              <Route path="shipments" element={<SellerShipmentsView />} />
-              <Route path="returns" element={<SellerReturnsView />} />
-              <Route path="finances" element={<SellerFinancesView />} />
-              <Route path="store-settings" element={<SellerStoreSettingsView />} />
-              <Route path="profile" element={<SellerProfileView />} />
-            </Route>
-          </Route>
+              {/* Dedicated Merchant Login Path Aliases (for localhost / single-domain access) */}
+              <Route path="/merchant/login" element={<MerchantLoginPage />} />
+              <Route path="/seller/login" element={<MerchantLoginPage />} />
 
-          {/* Phase 4: Super Admin Command Centre Routes (Guarded: ROLES.SUPER_ADMIN & RBAC) */}
-          <Route element={<AdminRoute />}>
-            <Route
-              path="/admin"
-              element={
-                <Suspense fallback={<AdminViewFallback />}>
-                  <AdminLayout />
-                </Suspense>
-              }
-            >
-              <Route index element={<Navigate to="/admin/dashboard" replace />} />
-              <Route path="dashboard" element={<AdminDashboardOverview />} />
+              {/* Customer / Public Marketplace Return Portal */}
               <Route
-                path="sellers"
+                path="/customer/returns"
                 element={
-                  <SellerManagement onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                  <CustomerDashboard returns={returns} onRequestReturn={handleRequestReturn} />
                 }
               />
+              <Route path="/returns" element={<Navigate to="/customer/returns" replace />} />
+            </>
+          )}
+
+          {/* Seller Onboarding (Public entry with inline auth gate) & KYC Status Route */}
+          {!isAdminHost && (
+            <>
               <Route
-                path="seller-applications"
+                path="/seller/onboarding"
                 element={
-                  <SellerManagement onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route
-                path="products"
-                element={
-                  <ProductModerationQueue onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route
-                path="categories"
-                element={
-                  <CategoryManagementView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route
-                path="brands"
-                element={
-                  <BrandManagementView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route
-                path="orders"
-                element={
-                  <AdminOrdersView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route
-                path="shipments"
-                element={
-                  <AdminShipmentsView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route
-                path="couriers"
-                element={
-                  <AdminCouriersView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              {/* Phase 4.4: Financial Management, Seller Wallets & Reconciliation */}
-              <Route
-                path="finances"
-                element={
-                  <AdminFinancialOverview onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route
-                path="finances/ledger"
-                element={
-                  <AdminFinancialLedgerView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route
-                path="finances/wallets"
-                element={
-                  <AdminSellerWalletsView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route
-                path="finances/settlements"
-                element={
-                  <AdminSettlementsView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route
-                path="finances/reconciliation"
-                element={
-                  <AdminFinancialReconciliation onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route
-                path="finances/reports"
-                element={
-                  <AdminFinancialReports onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route path="staff" element={<AdminStaffView />} />
-              <Route path="audit-logs" element={<AdminAuditLogsView />} />
-              {/* Phase 4.5: Customer Management, Support & Returns Command Centre */}
-              <Route
-                path="customers"
-                element={
-                  <AdminCustomersView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route
-                path="support"
-                element={
-                  <AdminSupportTicketsView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route
-                path="returns"
-                element={
-                  <AdminReturnsManagementView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route
-                path="customer-analytics"
-                element={
-                  <AdminCustomerAnalytics onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              {/* Phase 4.6: Promotions, Discounts & Marketing Management */}
-              <Route
-                path="promotions"
-                element={
-                  <AdminPromotionsView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
-                }
-              />
-              <Route
-                path="payouts"
-                element={
-                  <AdminPayoutManagement
-                    settlements={settlements}
-                    onGenerateSettlement={handleGenerateSettlement}
-                    onApproveSettlement={handleApproveSettlement}
-                    onHoldSettlement={handleHoldSettlement}
-                    onReleaseHold={handleReleaseHold}
-                    onRecordManualPayout={handleRecordManualPayout}
-                    onExportCsv={handleExportCsv}
+                  <SellerRegistrationWizard
+                    onApplicationSubmitted={async () => {
+                      await refreshSellerStatus();
+                      navigate('/seller/status');
+                      showToast('Seller application submitted successfully for Super Admin review!');
+                    }}
+                    onGoToStatus={() => navigate('/seller/status')}
                   />
                 }
               />
-            </Route>
-          </Route>
+              <Route element={<ProtectedRoute />}>
+                <Route
+                  path="/seller/status"
+                  element={
+                    <SellerRegistrationStatus
+                      onStartRegistration={() => navigate('/seller/onboarding')}
+                      onGoToDashboard={async () => {
+                        await refreshUser();
+                        navigate('/seller/dashboard');
+                      }}
+                    />
+                  }
+                />
+              </Route>
 
-          {/* Fallback 404 Route */}
-          <Route path="*" element={<NotFoundPage />} />
+              {/* Phase 3: Operational Seller Portal Routes (Guarded: Super Admin Approval Strictly Enforced) */}
+              <Route element={<SellerRoute />}>
+                <Route
+                  path="/seller"
+                  element={
+                    <Suspense fallback={<SellerViewFallback />}>
+                      <SellerPortalLayout />
+                    </Suspense>
+                  }
+                >
+                  <Route index element={<Navigate to="/seller/dashboard" replace />} />
+                  <Route path="dashboard" element={<SellerDashboardOverview />} />
+                  <Route path="products" element={<SellerProductList />} />
+                  <Route path="products/new" element={<SellerProductForm />} />
+                  <Route path="products/edit/:id" element={<SellerProductForm />} />
+                  <Route path="inventory" element={<SellerInventoryView />} />
+                  <Route path="orders" element={<SellerOrdersView />} />
+                  <Route path="shipments" element={<SellerShipmentsView />} />
+                  <Route path="returns" element={<SellerReturnsView />} />
+                  <Route path="finances" element={<SellerFinancesView />} />
+                  <Route path="store-settings" element={<SellerStoreSettingsView />} />
+                  <Route path="profile" element={<SellerProfileView />} />
+                </Route>
+              </Route>
+            </>
+          )}
+
+          {/* Phase 4: Enterprise Admin Login & Command Centre Routes */}
+          {!isMerchantHost && (
+            <>
+              <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route element={<AdminRoute />}>
+                <Route
+                  path="/admin"
+                  element={
+                    <Suspense fallback={<AdminViewFallback />}>
+                      <AdminLayout />
+                    </Suspense>
+                  }
+                >
+                  <Route index element={<Navigate to="/admin/dashboard" replace />} />
+                  <Route path="dashboard" element={<AdminDashboardOverview />} />
+                  <Route
+                    path="sellers"
+                    element={
+                      <SellerManagement onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="seller-applications"
+                    element={
+                      <SellerManagement onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="products"
+                    element={
+                      <ProductModerationQueue onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="categories"
+                    element={
+                      <CategoryManagementView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="brands"
+                    element={
+                      <BrandManagementView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="orders"
+                    element={
+                      <AdminOrdersView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="shipments"
+                    element={
+                      <AdminShipmentsView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="couriers"
+                    element={
+                      <AdminCouriersView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  {/* Phase 4.4: Financial Management, Seller Wallets & Reconciliation */}
+                  <Route
+                    path="finances"
+                    element={
+                      <AdminFinancialOverview onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="finances/ledger"
+                    element={
+                      <AdminFinancialLedgerView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="finances/wallets"
+                    element={
+                      <AdminSellerWalletsView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="finances/settlements"
+                    element={
+                      <AdminSettlementsView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="finances/reconciliation"
+                    element={
+                      <AdminFinancialReconciliation onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="finances/reports"
+                    element={
+                      <AdminFinancialReports onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route path="staff" element={<AdminStaffView />} />
+                  <Route path="audit-logs" element={<AdminAuditLogsView />} />
+                  {/* Phase 4.5: Customer Management, Support & Returns Command Centre */}
+                  <Route
+                    path="customers"
+                    element={
+                      <AdminCustomersView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="support"
+                    element={
+                      <AdminSupportTicketsView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="returns"
+                    element={
+                      <AdminReturnsManagementView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="customer-analytics"
+                    element={
+                      <AdminCustomerAnalytics onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  {/* Phase 4.6: Promotions, Discounts & Marketing Management */}
+                  <Route
+                    path="promotions"
+                    element={
+                      <AdminPromotionsView onShowToast={(msg, type) => showToast(msg, type || 'success')} />
+                    }
+                  />
+                  <Route
+                    path="payouts"
+                    element={
+                      <AdminPayoutManagement
+                        settlements={settlements}
+                        onGenerateSettlement={handleGenerateSettlement}
+                        onApproveSettlement={handleApproveSettlement}
+                        onHoldSettlement={handleHoldSettlement}
+                        onReleaseHold={handleReleaseHold}
+                        onRecordManualPayout={handleRecordManualPayout}
+                        onExportCsv={handleExportCsv}
+                      />
+                    }
+                  />
+                </Route>
+              </Route>
+            </>
+          )}
+
+          {/* Fallback Route */}
+          <Route
+            path="*"
+            element={
+              isAdminHost || isMerchantHost ? <Navigate to="/" replace /> : <NotFoundPage />
+            }
+          />
         </Routes>
       </main>
 
-      {/* Global Footer */}
-      <footer className="bg-white border-t border-[#EAE9F1] text-[#747287] py-10 text-xs shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
-            <div className="space-y-2">
-              <span className="font-extrabold text-[#25233A] text-sm tracking-tight block">
-                KADE CEYLON
-              </span>
-              <p className="text-[11px] leading-relaxed">
-                Sri Lanka's curated multi-vendor e-commerce marketplace. Connecting independent artisans, luxury horology, authentic perfumery, and collectors.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <span className="font-bold text-[#25233A] uppercase tracking-wider text-[11px] block">
-                Marketplace Departments
-              </span>
-              <ul className="space-y-1.5 text-[11px]">
-                <li><Link to="/products?category=perfumes" className="hover:text-[#6655C8]">Ceylon Oud & Perfumes</Link></li>
-                <li><Link to="/products?category=watches" className="hover:text-[#6655C8]">Horology & Luxury Watches</Link></li>
-                <li><Link to="/products?category=action-figures" className="hover:text-[#6655C8]">Anime Figures & Collectibles</Link></li>
-                <li><Link to="/products?category=shoes" className="hover:text-[#6655C8]">Handcrafted Footwear</Link></li>
-                <li><Link to="/products?category=lifestyle-products" className="hover:text-[#6655C8]">Ceylon White Tea & Spices</Link></li>
-              </ul>
-            </div>
-
-            <div className="space-y-2">
-              <span className="font-bold text-[#25233A] uppercase tracking-wider text-[11px] block">
-                Customer Care
-              </span>
-              <ul className="space-y-1.5 text-[11px]">
-                <li><Link to="/customer/returns" className="hover:text-[#6655C8]">7-Day Return Policy & Hub Inspection</Link></li>
-                <li><Link to="/account/orders" className="hover:text-[#6655C8]">Islandwide Courier Tracking</Link></li>
-                <li><Link to="/account/wishlist" className="hover:text-[#6655C8]">Saved Wishlist</Link></li>
-                <li><Link to="/login" className="hover:text-[#6655C8]">Account Sign In</Link></li>
-              </ul>
-            </div>
-
-            <div className="space-y-2">
-              <span className="font-bold text-[#25233A] uppercase tracking-wider text-[11px] block">
-                Merchant Services
-              </span>
-              <ul className="space-y-1.5 text-[11px]">
-                <li><Link to="/seller/onboarding" className="hover:text-[#6655C8]">Sell on Kade Ceylon</Link></li>
-                <li><Link to="/seller/status" className="hover:text-[#6655C8]">KYC Verification Status</Link></li>
-                <li><Link to="/seller/dashboard" className="hover:text-[#6655C8]">Weekly Settlement Payouts</Link></li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="pt-6 border-t border-[#EAE9F1] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px]">
-            <span>
-              © 2026 Kade Ceylon E-Commerce Marketplace • Colombo, Sri Lanka. All Rights Reserved.
-            </span>
-            <span className="font-medium text-[#6655C8]">
-              Developed by Seylora IT Solutions
-            </span>
-          </div>
-        </div>
-      </footer>
+      {/* Global Marketplace Footer */}
+      {!isPortalRoute && <Footer />}
     </div>
   );
 }

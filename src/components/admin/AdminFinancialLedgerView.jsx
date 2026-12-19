@@ -109,15 +109,15 @@ export default function AdminFinancialLedgerView({ onShowToast }) {
   const getTypeBadge = (entryType) => {
     switch (entryType) {
       case 'PAYMENT_IN':
-        return 'bg-blue-50 text-blue-700 border-blue-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       case 'COMMISSION_EARNED':
-        return 'bg-purple-50 text-purple-700 border-purple-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       case 'SELLER_PAYABLE_CREDIT':
         return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'COURIER_REIMBURSEMENT_CREDIT':
-        return 'bg-teal-50 text-teal-700 border-teal-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       case 'SETTLEMENT_PAYOUT_DEBIT':
-        return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       case 'REFUND_SELLER_DEBIT':
       case 'REFUND_CUSTOMER_CREDIT':
       case 'REFUND_COMMISSION_REVERSAL':

@@ -108,15 +108,15 @@ export default function AdminOrdersView({ onShowToast }) {
       case 'DELIVERED':
         return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'SHIPPED':
-        return 'bg-sky-50 text-sky-700 border-sky-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       case 'PROCESSING':
         return 'bg-amber-50 text-amber-700 border-amber-200';
       case 'CONFIRMED':
-        return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       case 'CANCELLED':
         return 'bg-rose-50 text-rose-700 border-rose-200';
       case 'RETURNED':
-        return 'bg-purple-50 text-purple-700 border-purple-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       default:
         return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
     }
@@ -196,7 +196,7 @@ export default function AdminOrdersView({ onShowToast }) {
           <span className={`text-[10px] font-bold block ${status === 'CONFIRMED' ? 'text-white/80' : 'text-[#747287]'}`}>
             Confirmed
           </span>
-          <span className="text-lg font-black text-indigo-600">{counts.CONFIRMED}</span>
+          <span className="text-lg font-black text-[#6655C8]">{counts.CONFIRMED}</span>
         </div>
 
         <div
@@ -210,7 +210,7 @@ export default function AdminOrdersView({ onShowToast }) {
           <span className={`text-[10px] font-bold block ${status === 'PROCESSING' ? 'text-white/80' : 'text-[#747287]'}`}>
             Processing
           </span>
-          <span className="text-lg font-black text-blue-600">{counts.PROCESSING}</span>
+          <span className="text-lg font-black text-[#6655C8]">{counts.PROCESSING}</span>
         </div>
 
         <div
@@ -224,7 +224,7 @@ export default function AdminOrdersView({ onShowToast }) {
           <span className={`text-[10px] font-bold block ${status === 'SHIPPED' ? 'text-white/80' : 'text-[#747287]'}`}>
             In Transit
           </span>
-          <span className="text-lg font-black text-sky-600">{counts.SHIPPED}</span>
+          <span className="text-lg font-black text-[#6655C8]">{counts.SHIPPED}</span>
         </div>
 
         <div
@@ -410,7 +410,7 @@ export default function AdminOrdersView({ onShowToast }) {
                           o.paymentStatus === 'SUCCESS'
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                             : o.paymentStatus === 'REFUNDED'
-                            ? 'bg-purple-50 text-purple-700 border-purple-200'
+                            ? 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]'
                             : 'bg-amber-50 text-amber-700 border-amber-200'
                         }`}
                       >

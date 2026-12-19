@@ -143,10 +143,10 @@ export default function SellerFinancesView() {
         </div>
 
         <div className="bg-white rounded-3xl p-5 border border-[#EAE9F1] shadow-xs space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#6655C8]">
             Transferred Payouts
           </span>
-          <div className="text-2xl font-black text-blue-700">
+          <div className="text-2xl font-black text-[#6655C8]">
             {formatLKR(paidSettlements / 100)}
           </div>
           <p className="text-[11px] text-[#747287]">Successfully wired to your bank</p>
@@ -237,7 +237,7 @@ export default function SellerFinancesView() {
                           s.status === 'PAID'
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             : s.status === 'APPROVED'
-                            ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                            ? 'bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5]'
                             : 'bg-amber-50 text-amber-700 border border-amber-200'
                         }`}
                       >

@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import sellerPortalService from '../../services/sellerPortalService.js';
+import { getMerchantLoginPath } from '../../utils/portalHost.js';
+import KadeCeylonLogo from '../brand/KadeCeylonLogo.jsx';
 import {
   LayoutDashboard,
   Package,
@@ -62,7 +64,7 @@ export default function SellerPortalLayout() {
   const handleLogout = async () => {
     setProfileDropdownOpen(false);
     if (logout) await logout();
-    navigate('/login');
+    navigate(getMerchantLoginPath());
   };
 
   useEffect(() => {
@@ -100,7 +102,7 @@ export default function SellerPortalLayout() {
     setProfileDropdownOpen(false);
   }, [location.pathname]);
 
-  const storeSlug = profile?.slug || profile?.storeName?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'store';
+  const storeSlug = profile?.storeSlug || profile?.slug || profile?.storeName?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'store';
   const storeName = profile?.storeName || sellerProfile?.storeName || user?.storeName || 'Merchant Store';
 
   return (
@@ -120,12 +122,12 @@ export default function SellerPortalLayout() {
               </button>
 
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#F3F0FF] border border-[#DCD6F5] flex items-center justify-center text-[#6655C8] font-bold text-lg shadow-xs">
-                  {storeName.charAt(0).toUpperCase()}
-                </div>
+                <Link to="/seller/dashboard" className="shrink-0">
+                  <KadeCeylonLogo variant="badge" size="sm" />
+                </Link>
                 <div>
                   <div className="flex items-center space-x-2">
-                    <span className="font-extrabold text-[#25233A] text-sm tracking-tight truncate max-w-[200px] sm:max-w-xs">
+                    <span className="font-extrabold text-[#25233A] text-sm tracking-tight truncate max-w-[180px] sm:max-w-xs">
                       {storeName}
                     </span>
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5]">

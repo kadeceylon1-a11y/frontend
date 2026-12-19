@@ -167,7 +167,7 @@ export default function AdminFinancialOverview({ onShowToast }) {
         <div className="bg-white border border-[#DCD6F5] rounded-3xl p-5 shadow-xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#747287]">Platform Commission Revenue</span>
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center">
               <BadgeDollarSign className="w-4 h-4" />
             </div>
           </div>
@@ -199,11 +199,11 @@ export default function AdminFinancialOverview({ onShowToast }) {
         <div className="bg-white border border-[#DCD6F5] rounded-3xl p-5 shadow-xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#747287]">Seller Payable Balance</span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center">
               <Landmark className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-indigo-700">
+          <p className="text-2xl font-black text-[#6655C8]">
             {loading ? '...' : formatLKR(kpis.totalSellerPayableBalance || 0)}
           </p>
           <p className="text-[11px] text-[#747287]">
@@ -232,7 +232,7 @@ export default function AdminFinancialOverview({ onShowToast }) {
 
         <div className="bg-white border border-[#DCD6F5] rounded-2xl p-4 space-y-1">
           <span className="text-[#747287] block font-semibold">Completed Settlements Paid:</span>
-          <span className="text-lg font-bold text-sky-700 block">
+          <span className="text-lg font-bold text-[#6655C8] block">
             {loading ? '...' : formatLKR(kpis.completedSettlements || 0)}
           </span>
           <span className="text-[10px] text-[#747287]">Disbursed to merchant banks</span>
@@ -284,7 +284,7 @@ export default function AdminFinancialOverview({ onShowToast }) {
 
           <div className="p-4 rounded-2xl bg-[#FAF9FD] border border-[#F3F0FF] space-y-2">
             <span className="font-bold text-[#25233A] block">3. Courier Fee Policy (0% Cut)</span>
-            <div className="text-lg font-black text-indigo-700">
+            <div className="text-lg font-black text-[#6655C8]">
               LKR 0.00
             </div>
             <p className="text-[11px] text-[#747287]">

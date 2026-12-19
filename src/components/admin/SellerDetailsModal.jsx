@@ -24,6 +24,23 @@ export default function SellerDetailsModal({ sellerId, onClose }) {
   const [history, setHistory] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [loadingDocId, setLoadingDocId] = useState(null);
+
+  const handleOpenDocument = async (fileId) => {
+    if (!fileId) return;
+    setLoadingDocId(fileId);
+    setError(null);
+    try {
+      const blob = await adminService.getSellerKycDocumentBlob(sellerId, fileId);
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank', 'noopener,noreferrer');
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    } catch (err) {
+      setError(err?.message || 'Failed to open KYC document');
+    } finally {
+      setLoadingDocId(null);
+    }
+  };
 
   useEffect(() => {
     async function loadData() {
@@ -231,20 +248,40 @@ export default function SellerDetailsModal({ sellerId, onClose }) {
               <h4 className="font-bold text-[#25233A] text-xs">Submitted Verification Files</h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="p-3 rounded-2xl border border-[#DCD6F5] bg-white space-y-2">
-                  <span className="font-bold">National Identity Card (NIC)</span>
+                  <span className="font-bold">NIC Front Side</span>
                   <div className="text-[11px] text-[#747287]">
-                    Front & Back verified on registration.
+                    National Identity Card front scan.
                   </div>
                   {application?.kycInfo?.nicFrontDocument?.fileId ? (
-                    <a
-                      href={`/api/v1/sellers/documents/${application.kycInfo.nicFrontDocument.fileId}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center space-x-1 text-xs font-bold text-[#6655C8] hover:text-[#5846B7]"
+                    <button
+                      type="button"
+                      disabled={loadingDocId === application.kycInfo.nicFrontDocument.fileId}
+                      onClick={() => handleOpenDocument(application.kycInfo.nicFrontDocument.fileId)}
+                      className="inline-flex items-center space-x-1 text-xs font-bold text-[#6655C8] hover:text-[#5846B7] disabled:opacity-50"
                     >
-                      <span>View NIC File</span>
+                      <span>{loadingDocId === application.kycInfo.nicFrontDocument.fileId ? 'Opening...' : 'View NIC Front'}</span>
                       <ExternalLink className="w-3 h-3" />
-                    </a>
+                    </button>
+                  ) : (
+                    <span className="text-[10px] text-amber-600">Pending upload</span>
+                  )}
+                </div>
+
+                <div className="p-3 rounded-2xl border border-[#DCD6F5] bg-white space-y-2">
+                  <span className="font-bold">NIC Back Side</span>
+                  <div className="text-[11px] text-[#747287]">
+                    National Identity Card reverse scan.
+                  </div>
+                  {application?.kycInfo?.nicBackDocument?.fileId ? (
+                    <button
+                      type="button"
+                      disabled={loadingDocId === application.kycInfo.nicBackDocument.fileId}
+                      onClick={() => handleOpenDocument(application.kycInfo.nicBackDocument.fileId)}
+                      className="inline-flex items-center space-x-1 text-xs font-bold text-[#6655C8] hover:text-[#5846B7] disabled:opacity-50"
+                    >
+                      <span>{loadingDocId === application.kycInfo.nicBackDocument.fileId ? 'Opening...' : 'View NIC Back'}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </button>
                   ) : (
                     <span className="text-[10px] text-amber-600">Pending upload</span>
                   )}
@@ -256,15 +293,15 @@ export default function SellerDetailsModal({ sellerId, onClose }) {
                     Registered Business Certificate.
                   </div>
                   {application?.businessInfo?.businessRegistrationDocument?.fileId ? (
-                    <a
-                      href={`/api/v1/sellers/documents/${application.businessInfo.businessRegistrationDocument.fileId}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center space-x-1 text-xs font-bold text-[#6655C8] hover:text-[#5846B7]"
+                    <button
+                      type="button"
+                      disabled={loadingDocId === application.businessInfo.businessRegistrationDocument.fileId}
+                      onClick={() => handleOpenDocument(application.businessInfo.businessRegistrationDocument.fileId)}
+                      className="inline-flex items-center space-x-1 text-xs font-bold text-[#6655C8] hover:text-[#5846B7] disabled:opacity-50"
                     >
-                      <span>View Certificate</span>
+                      <span>{loadingDocId === application.businessInfo.businessRegistrationDocument.fileId ? 'Opening...' : 'View Certificate'}</span>
                       <ExternalLink className="w-3 h-3" />
-                    </a>
+                    </button>
                   ) : (
                     <span className="text-[10px] text-[#747287]">Unregistered / Individual</span>
                   )}
@@ -289,7 +326,7 @@ export default function SellerDetailsModal({ sellerId, onClose }) {
                   <span className="text-[10px] font-bold">Pending Review</span>
                   <div className="text-base font-extrabold">{counts?.pendingProducts}</div>
                 </div>
-                <div className="p-3 rounded-2xl bg-blue-50 border border-blue-200 text-blue-800">
+                <div className="p-3 rounded-2xl bg-[#F3F0FF] border border-[#DCD6F5] text-[#25233A]">
                   <span className="text-[10px] font-bold">Total Catalog</span>
                   <div className="text-base font-extrabold">{counts?.totalProducts}</div>
                 </div>
@@ -313,7 +350,7 @@ export default function SellerDetailsModal({ sellerId, onClose }) {
                   <span className="text-[10px] font-bold">Cancelled</span>
                   <div className="text-base font-extrabold">{performance?.cancelledOrders || 0}</div>
                 </div>
-                <div className="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-800">
+                <div className="p-3 rounded-2xl bg-[#F3F0FF] border border-[#DCD6F5] text-[#25233A]">
                   <span className="text-[10px] font-bold">Fulfillment Rate</span>
                   <div className="text-base font-extrabold">{performance?.fulfillmentRate || 100}%</div>
                 </div>
@@ -359,7 +396,7 @@ export default function SellerDetailsModal({ sellerId, onClose }) {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#747287]">Platform Commission Deducted:</span>
-                  <span className="font-bold text-indigo-600">
+                  <span className="font-bold text-[#6655C8]">
                     - {formatLkr(seller?.earnings?.totalCommission)}
                   </span>
                 </div>

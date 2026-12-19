@@ -180,9 +180,9 @@ export default function AdminSettlementsView({ onShowToast }) {
       case 'PENDING':
         return 'bg-amber-50 text-amber-700 border-amber-200';
       case 'APPROVED':
-        return 'bg-blue-50 text-blue-700 border-blue-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       case 'PROCESSING':
-        return 'bg-purple-50 text-purple-700 border-purple-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       case 'PAID':
         return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'REJECTED':
@@ -352,7 +352,7 @@ export default function AdminSettlementsView({ onShowToast }) {
                         {(s.status === 'APPROVED' || s.status === 'PROCESSING') && (
                           <button
                             onClick={() => openProcessModal(s)}
-                            className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors"
+                            className="p-1.5 rounded-lg text-[#6655C8] hover:bg-[#F3F0FF] transition-colors"
                             title="Record Bank Payout"
                           >
                             <Send className="w-4 h-4" />
@@ -530,7 +530,7 @@ export default function AdminSettlementsView({ onShowToast }) {
           <div className="bg-white rounded-3xl border border-[#DCD6F5] shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-[#F3F0FF] pb-3">
               <div className="flex items-center space-x-2">
-                <Send className="w-5 h-5 text-blue-600" />
+                <Send className="w-5 h-5 text-[#6655C8]" />
                 <h3 className="font-bold text-sm text-[#25233A]">
                   Disburse Bank Payout
                 </h3>
@@ -591,22 +591,22 @@ export default function AdminSettlementsView({ onShowToast }) {
                 />
               </div>
 
-              <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-blue-800 text-[11px]">
-                Confirming payout will record an authoritative <span className="font-bold">SETTLEMENT_PAYOUT_DEBIT</span> entry on the ledger, deducting the merchant's available balance and marking this batch as PAID.
+              <div className="p-3 bg-[#F3F0FF] border border-[#DCD6F5] rounded-xl text-[#25233A] text-[11px]">
+                Confirming payout will record an authoritative <span className="font-bold text-[#6655C8]">SETTLEMENT_PAYOUT_DEBIT</span> entry on the ledger, deducting the merchant's available balance and marking this batch as PAID.
               </div>
 
               <div className="pt-3 border-t border-[#F3F0FF] flex justify-end space-x-2">
                 <button
                   type="button"
                   onClick={() => setProcessModalOpen(false)}
-                  className="px-4 py-2 border border-[#DCD6F5] rounded-xl text-xs font-semibold text-[#747287] hover:bg-gray-50"
+                  className="px-4 py-2 border border-[#DCD6F5] rounded-xl text-xs font-semibold text-[#747287] hover:bg-[#F8F8FC]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={processSubmitting}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                  className="px-4 py-2 bg-[#6655C8] text-white rounded-xl text-xs font-bold hover:bg-[#5846B7] disabled:opacity-50 transition-colors"
                 >
                   {processSubmitting ? 'Recording...' : 'Confirm & Disburse'}
                 </button>

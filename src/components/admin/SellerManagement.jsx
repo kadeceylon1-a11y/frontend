@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Store,
   Search,
@@ -46,16 +47,35 @@ const BUSINESS_TYPE_FILTERS = [
 ];
 
 export default function SellerManagement({ onShowToast }) {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [sellers, setSellers] = useState([]);
+  const [summary, setSummary] = useState({
+    total: 0,
+    pendingReview: 0,
+    infoRequired: 0,
+    approved: 0,
+    suspended: 0,
+    rejected: 0
+  });
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Filters
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('ALL');
+  // Filters (initialized from URL query params so Dashboard alerts filter directly)
+  const [search, setSearch] = useState(() => searchParams.get('search') || '');
+  const [statusFilter, setStatusFilter] = useState(() => searchParams.get('status') || 'ALL');
+  const [kycStatusFilter, setKycStatusFilter] = useState(() => searchParams.get('kycStatus') || 'ALL');
   const [businessTypeFilter, setBusinessTypeFilter] = useState('ALL');
   const [currentPage, setCurrentPage] = useState(1);
+
+  // Keep filters synced if user clicks a Dashboard alert or nav link with query params
+  useEffect(() => {
+    const urlStatus = searchParams.get('status') || 'ALL';
+    const urlKycStatus = searchParams.get('kycStatus') || 'ALL';
+    setStatusFilter(urlStatus);
+    setKycStatusFilter(urlKycStatus);
+    setCurrentPage(1);
+  }, [searchParams]);
 
   // Modal triggers
   const [selectedSellerForDetails, setSelectedSellerForDetails] = useState(null);
@@ -72,9 +92,13 @@ export default function SellerManagement({ onShowToast }) {
         limit: 10,
         search: search.trim() || undefined,
         status: statusFilter !== 'ALL' ? statusFilter : undefined,
+        kycStatus: kycStatusFilter !== 'ALL' ? kycStatusFilter : undefined,
         businessType: businessTypeFilter !== 'ALL' ? businessTypeFilter : undefined
       });
       setSellers(res.data?.sellers || []);
+      if (res.data?.summary) {
+        setSummary(res.data.summary);
+      }
       setMeta(res.meta || { page: 1, totalPages: 1, total: 0 });
     } catch (err) {
       setError(err?.response?.data?.message || err.message || 'Failed to load seller directory');
@@ -86,7 +110,21 @@ export default function SellerManagement({ onShowToast }) {
   useEffect(() => {
     fetchSellers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage, statusFilter, businessTypeFilter]);
+  }, [currentPage, statusFilter, kycStatusFilter, businessTypeFilter]);
+
+  const applyStatusFilter = (nextStatus) => {
+    setStatusFilter(nextStatus);
+    setKycStatusFilter('ALL');
+    setCurrentPage(1);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete('kycStatus');
+    if (nextStatus === 'ALL') {
+      nextParams.delete('status');
+    } else {
+      nextParams.set('status', nextStatus);
+    }
+    setSearchParams(nextParams, { replace: true });
+  };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -141,6 +179,32 @@ export default function SellerManagement({ onShowToast }) {
         </div>
       </div>
 
+      {/* Quick Status Queue Cards (Highlights Pending Onboarding Approvals) */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        {[
+          { key: 'ALL', label: 'All Merchants', count: summary.total, activeBg: 'bg-[#6655C8] text-white border-[#6655C8]', idleBg: 'bg-white text-[#25233A] border-[#DCD6F5] hover:border-[#6655C8]' },
+          { key: 'PENDING_REVIEW', label: 'Pending Approval', count: summary.pendingReview, activeBg: 'bg-amber-600 text-white border-amber-600', idleBg: 'bg-amber-50/70 text-amber-900 border-amber-200 hover:border-amber-400' },
+          { key: 'ADDITIONAL_INFORMATION_REQUIRED', label: 'Info Requested', count: summary.infoRequired, activeBg: 'bg-orange-600 text-white border-orange-600', idleBg: 'bg-orange-50/70 text-orange-900 border-orange-200 hover:border-orange-400' },
+          { key: 'APPROVED', label: 'Approved Active', count: summary.approved, activeBg: 'bg-emerald-600 text-white border-emerald-600', idleBg: 'bg-emerald-50/70 text-emerald-900 border-emerald-200 hover:border-emerald-400' },
+          { key: 'REJECTED', label: 'Rejected', count: summary.rejected, activeBg: 'bg-rose-600 text-white border-rose-600', idleBg: 'bg-rose-50/70 text-rose-900 border-rose-200 hover:border-rose-400' }
+        ].map((card) => {
+          const isActive = statusFilter === card.key && kycStatusFilter === 'ALL';
+          return (
+            <button
+              key={card.key}
+              type="button"
+              onClick={() => applyStatusFilter(card.key)}
+              className={`text-left rounded-2xl p-3.5 border transition-all shadow-2xs ${
+                isActive ? card.activeBg : card.idleBg
+              }`}
+            >
+              <div className="text-[11px] font-bold opacity-85">{card.label}</div>
+              <div className="text-xl font-extrabold mt-0.5 tabular-nums">{card.count}</div>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Filter and Search Bar */}
       <div className="bg-white border border-[#DCD6F5] rounded-3xl p-4 shadow-xs space-y-3">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
@@ -169,10 +233,7 @@ export default function SellerManagement({ onShowToast }) {
               <Filter className="w-3.5 h-3.5 text-[#6655C8]" />
               <select
                 value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(e.target.value);
-                  setCurrentPage(1);
-                }}
+                onChange={(e) => applyStatusFilter(e.target.value)}
                 className="bg-transparent font-semibold text-[#25233A] focus:outline-hidden cursor-pointer"
               >
                 {STATUS_FILTERS.map((s) => (
@@ -238,7 +299,11 @@ export default function SellerManagement({ onShowToast }) {
                 {sellers.map((s) => {
                   const isApproved = s.status === 'APPROVED';
                   const isSuspended = s.status === 'SUSPENDED';
-                  const isPending = s.status === 'PENDING_REVIEW' || s.status === 'UNDER_REVIEW';
+                  const isPending =
+                    s.status === 'PENDING' || s.status === 'PENDING_REVIEW' || s.status === 'UNDER_REVIEW';
+                  const needsReview =
+                    isPending || s.status === 'ADDITIONAL_INFORMATION_REQUIRED' || s.status === 'REJECTED';
+                  const appNumber = s.applicationNumber || s.application?.applicationNumber;
 
                   return (
                     <tr key={s._id} className="hover:bg-[#F3F0FF]/30 transition-colors">
@@ -281,6 +346,11 @@ export default function SellerManagement({ onShowToast }) {
                       {/* KYC & Registration */}
                       <td className="py-3.5 px-4 text-[11px]">
                         <div className="space-y-0.5">
+                          {appNumber && (
+                            <div className="font-mono text-[10px] font-bold text-[#6655C8]">
+                              #{appNumber}
+                            </div>
+                          )}
                           <div>
                             <span className="text-[#747287]">BRN:</span>{' '}
                             <span className="font-mono font-semibold">
@@ -304,7 +374,7 @@ export default function SellerManagement({ onShowToast }) {
                               ? 'bg-rose-50 text-rose-700 border border-rose-200'
                               : isPending
                               ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                              : 'bg-purple-50 text-purple-700 border border-purple-200'
+                              : 'bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5]'
                           }`}
                         >
                           {s.status}
@@ -346,31 +416,35 @@ export default function SellerManagement({ onShowToast }) {
                           {/* Review KYC / Approval */}
                           <button
                             onClick={() => setSelectedSellerForKyc(s._id)}
-                            className="px-2.5 py-1 rounded-xl bg-[#F3F0FF] text-[#6655C8] hover:bg-[#DCD6F5] text-[11px] font-bold transition-all flex items-center space-x-1"
-                            title="Review KYC Documents"
+                            className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all flex items-center space-x-1 ${
+                              needsReview
+                                ? 'bg-[#6655C8] text-white hover:bg-[#5846B7] shadow-2xs'
+                                : 'bg-[#F3F0FF] text-[#6655C8] hover:bg-[#DCD6F5]'
+                            }`}
+                            title={needsReview ? 'Review & Approve KYC Application' : 'Review KYC Documents'}
                           >
                             <ShieldCheck className="w-3.5 h-3.5" />
-                            <span>KYC</span>
+                            <span>{needsReview ? 'Review & Approve' : 'KYC'}</span>
                           </button>
 
-                          {/* Suspend or Reactivate */}
-                          <button
-                            onClick={() => setSelectedSellerForStatus(s)}
-                            className={`p-1.5 rounded-xl transition-all ${
-                              isApproved
-                                ? 'text-rose-600 hover:bg-rose-50'
-                                : isSuspended
-                                ? 'text-emerald-600 hover:bg-emerald-50'
-                                : 'text-[#747287] hover:bg-[#F8F8FC]'
-                            }`}
-                            title={isApproved ? 'Suspend Seller Store' : 'Reactivate Seller Store'}
-                          >
-                            {isApproved ? (
-                              <XCircle className="w-4 h-4" />
-                            ) : (
-                              <CheckCircle2 className="w-4 h-4" />
-                            )}
-                          </button>
+                          {/* Suspend or Reactivate (Only for Approved or Suspended stores) */}
+                          {(isApproved || isSuspended) && (
+                            <button
+                              onClick={() => setSelectedSellerForStatus(s)}
+                              className={`p-1.5 rounded-xl transition-all ${
+                                isApproved
+                                  ? 'text-rose-600 hover:bg-rose-50'
+                                  : 'text-emerald-600 hover:bg-emerald-50'
+                              }`}
+                              title={isApproved ? 'Suspend Seller Store' : 'Reactivate Seller Store'}
+                            >
+                              {isApproved ? (
+                                <XCircle className="w-4 h-4" />
+                              ) : (
+                                <CheckCircle2 className="w-4 h-4" />
+                              )}
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

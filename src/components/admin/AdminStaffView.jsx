@@ -246,7 +246,7 @@ export default function AdminStaffView() {
                             <div className="font-semibold text-[#25233A] flex items-center gap-1.5">
                               <span>{member.name}</span>
                               {isSelf && (
-                                <span className="text-[10px] bg-purple-100 text-[#6655C8] px-1.5 py-0.2 rounded font-mono">
+                                <span className="text-[10px] bg-[#F3F0FF] text-[#6655C8] px-1.5 py-0.2 rounded font-mono">
                                   You
                                 </span>
                               )}

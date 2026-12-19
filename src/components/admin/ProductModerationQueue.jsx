@@ -231,8 +231,8 @@ export default function ProductModerationQueue({ onShowToast }) {
           }}
           className={`p-4 rounded-2xl border text-left transition-all ${
             activeTab === 'RESUBMITTED'
-              ? 'bg-purple-50/70 border-purple-300 ring-2 ring-purple-400/20 shadow-xs'
-              : 'bg-white border-[#DCD6F5] hover:border-purple-200'
+              ? 'bg-[#F3F0FF]/70 border-[#DCD6F5] ring-2 ring-[#6655C8]/20 shadow-xs'
+              : 'bg-white border-[#DCD6F5] hover:border-[#DCD6F5]'
           }`}
         >
           <div className="flex items-center justify-between">

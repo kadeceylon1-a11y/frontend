@@ -15,9 +15,20 @@ import {
   Lock,
   Info,
   Clock,
-  Trash2
+  Trash2,
+  Mail,
+  Phone,
+  Loader2,
+  LogIn,
+  UserPlus
 } from 'lucide-react';
 import { sellerService } from '../services/api.js';
+import { useAuth } from '../context/AuthContext.jsx';
+
+const SRI_LANKAN_PHONE_REGEX = /^(?:\+94|0)?[1-9][0-9]{8}$/;
+const SRI_LANKAN_NIC_REGEX = /^([0-9]{9}[VX]|[0-9]{12})$/i;
+
+const normalizePhone = (value = '') => String(value).replace(/[\s\-()]/g, '').trim();
 
 const SRI_LANKAN_DISTRICTS = [
   'Colombo', 'Gampaha', 'Kalutara', 'Kandy', 'Matale', 'Nuwara Eliya',
@@ -123,6 +134,18 @@ const INITIAL_FORM_DATA = {
 };
 
 export default function SellerRegistrationWizard({ onApplicationSubmitted, onGoToStatus }) {
+  const {
+    user,
+    isAuthenticated,
+    isLoading: authLoading,
+    isAdmin,
+    isApprovedSeller,
+    sellerStatus,
+    login,
+    verifyLoginOtp,
+    resendLoginOtp,
+    register
+  } = useAuth();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
   const [uploadingDoc, setUploadingDoc] = useState(null);
@@ -130,23 +153,181 @@ export default function SellerRegistrationWizard({ onApplicationSubmitted, onGoT
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedResult, setSubmittedResult] = useState(null);
   const [draftSavedToast, setDraftSavedToast] = useState(false);
+  const [existingStatus, setExistingStatus] = useState(null);
+  const [checkingExisting, setCheckingExisting] = useState(true);
 
-  // Restore draft from localStorage on mount
-  useEffect(() => {
+  // Inline authentication state for visitors opening /seller/onboarding before signing in
+  const [authTab, setAuthTab] = useState('register'); // 'register' | 'login'
+  const [authForm, setAuthForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: ''
+  });
+  const [authError, setAuthError] = useState('');
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [inlineOtpChallenge, setInlineOtpChallenge] = useState(null);
+  const [inlineOtpCode, setInlineOtpCode] = useState('');
+
+  const handleInlineAuthSubmit = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+
+    if (inlineOtpChallenge) {
+      const cleaned = inlineOtpCode.replace(/\D/g, '').trim();
+      if (cleaned.length !== 6) {
+        setAuthError('Please enter the 6-digit OTP sent to your mobile number.');
+        return;
+      }
+      setAuthSubmitting(true);
+      try {
+        await verifyLoginOtp({
+          challengeToken: inlineOtpChallenge.challengeToken,
+          otp: cleaned
+        });
+        setInlineOtpChallenge(null);
+        setInlineOtpCode('');
+      } catch (err) {
+        setAuthError(err.message || 'Invalid or expired OTP code.');
+      } finally {
+        setAuthSubmitting(false);
+      }
+      return;
+    }
+
+    if (authTab === 'register') {
+      if (authForm.name.trim().length < 2) {
+        setAuthError('Full name must be at least 2 characters.');
+        return;
+      }
+      if (authForm.password.length < 8) {
+        setAuthError('Password must be at least 8 characters long.');
+        return;
+      }
+      if (authForm.password !== authForm.confirmPassword) {
+        setAuthError('Passwords do not match.');
+        return;
+      }
+    }
+
+    setAuthSubmitting(true);
     try {
-      const savedDraft = localStorage.getItem('kc_seller_onboarding_draft');
+      if (authTab === 'register') {
+        await register({
+          name: authForm.name.trim(),
+          email: authForm.email.trim(),
+          phone: normalizePhone(authForm.phone) || undefined,
+          password: authForm.password
+        });
+      } else {
+        const res = await login({
+          email: authForm.email.trim(),
+          password: authForm.password
+        });
+        if (res?.requiresOtp) {
+          setInlineOtpChallenge(res);
+          setInlineOtpCode('');
+        }
+      }
+    } catch (err) {
+      setAuthError(err.message || 'Authentication failed. Please check your details and try again.');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  const userId = user?._id || user?.id || 'guest';
+  const draftStorageKey = `kc_seller_onboarding_draft_${userId}`;
+
+  // Check if user already has an active/pending/approved seller application
+  useEffect(() => {
+    let active = true;
+    async function checkExistingApplication() {
+      if (!user || isAdmin) {
+        setCheckingExisting(false);
+        return;
+      }
+      try {
+        const statusRes = await sellerService.getRegistrationStatus();
+        if (active) {
+          setExistingStatus(statusRes);
+        }
+      } catch {
+        // Ignore if status check fails
+      } finally {
+        if (active) setCheckingExisting(false);
+      }
+    }
+    checkExistingApplication();
+    return () => {
+      active = false;
+    };
+  }, [user, isAdmin]);
+
+  // Restore user-scoped draft from localStorage & prefill authenticated user's details
+  useEffect(() => {
+    let loadedDraft = null;
+    try {
+      const savedDraft = localStorage.getItem(draftStorageKey);
       if (savedDraft) {
-        const parsed = JSON.parse(savedDraft);
-        setFormData(parsed);
+        loadedDraft = JSON.parse(savedDraft);
       }
     } catch {
-      // Ignore
+      // Ignore malformed draft
     }
-  }, []);
+
+    setFormData((prev) => {
+      const base = loadedDraft || prev;
+      return {
+        ...INITIAL_FORM_DATA,
+        ...base,
+        personalInfo: {
+          ...INITIAL_FORM_DATA.personalInfo,
+          ...(base.personalInfo || {}),
+          fullName: base.personalInfo?.fullName || user?.name || '',
+          email: base.personalInfo?.email || user?.email || '',
+          primaryPhone: base.personalInfo?.primaryPhone || user?.phone || '',
+          residentialAddress: {
+            ...INITIAL_FORM_DATA.personalInfo.residentialAddress,
+            ...(base.personalInfo?.residentialAddress || {})
+          }
+        },
+        kycInfo: {
+          ...INITIAL_FORM_DATA.kycInfo,
+          ...(base.kycInfo || {})
+        },
+        businessInfo: {
+          ...INITIAL_FORM_DATA.businessInfo,
+          ...(base.businessInfo || {}),
+          businessAddress: {
+            ...INITIAL_FORM_DATA.businessInfo.businessAddress,
+            ...(base.businessInfo?.businessAddress || {})
+          }
+        },
+        bankInfo: {
+          ...INITIAL_FORM_DATA.bankInfo,
+          ...(base.bankInfo || {})
+        },
+        additionalInfo: {
+          ...INITIAL_FORM_DATA.additionalInfo,
+          ...(base.additionalInfo || {}),
+          socialLinks: {
+            ...INITIAL_FORM_DATA.additionalInfo.socialLinks,
+            ...(base.additionalInfo?.socialLinks || {})
+          }
+        },
+        agreements: {
+          ...INITIAL_FORM_DATA.agreements,
+          ...(base.agreements || {})
+        }
+      };
+    });
+  }, [draftStorageKey, user?.name, user?.email, user?.phone]);
 
   const saveDraft = () => {
     try {
-      localStorage.setItem('kc_seller_onboarding_draft', JSON.stringify(formData));
+      localStorage.setItem(draftStorageKey, JSON.stringify(formData));
       setDraftSavedToast(true);
       setTimeout(() => setDraftSavedToast(false), 3000);
     } catch {
@@ -156,6 +337,7 @@ export default function SellerRegistrationWizard({ onApplicationSubmitted, onGoT
 
   const handleFileUpload = async (event, fieldName, documentType) => {
     const file = event.target.files?.[0];
+    event.target.value = '';
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
@@ -235,26 +417,27 @@ export default function SellerRegistrationWizard({ onApplicationSubmitted, onGoT
     const stepErrors = {};
 
     if (step === 1) {
-      if (!formData.personalInfo.fullName.trim()) {
-        stepErrors.fullName = 'Full legal name is required as per National Identity Card';
+      if (formData.personalInfo.fullName.trim().length < 2) {
+        stepErrors.fullName = 'Full legal name (at least 2 characters) is required as per National Identity Card';
       }
-      if (!formData.personalInfo.email.trim() || !formData.personalInfo.email.includes('@')) {
+      if (!formData.personalInfo.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.personalInfo.email.trim())) {
         stepErrors.personalEmail = 'A valid personal email address is required';
       }
-      if (!formData.personalInfo.primaryPhone.trim()) {
-        stepErrors.primaryPhone = 'Primary Sri Lankan mobile phone number is required';
+      const cleanedPrimaryPhone = normalizePhone(formData.personalInfo.primaryPhone);
+      if (!cleanedPrimaryPhone || !SRI_LANKAN_PHONE_REGEX.test(cleanedPrimaryPhone)) {
+        stepErrors.primaryPhone = 'Enter a valid Sri Lankan mobile number (e.g., 0771234567 or +94771234567)';
       }
-      if (!formData.personalInfo.residentialAddress.street.trim()) {
-        stepErrors.residentialStreet = 'Residential street address is required';
+      if (formData.personalInfo.residentialAddress.street.trim().length < 2) {
+        stepErrors.residentialStreet = 'Residential street address (at least 2 characters) is required';
       }
-      if (!formData.personalInfo.residentialAddress.city.trim()) {
-        stepErrors.residentialCity = 'Residential city is required';
+      if (formData.personalInfo.residentialAddress.city.trim().length < 2) {
+        stepErrors.residentialCity = 'Residential city (at least 2 characters) is required';
       }
     }
 
     if (step === 2) {
       const nic = formData.kycInfo.nicNumber.trim();
-      if (!nic || (nic.length !== 10 && nic.length !== 12)) {
+      if (!nic || !SRI_LANKAN_NIC_REGEX.test(nic)) {
         stepErrors.nicNumber = 'Enter a valid Sri Lankan NIC number (9 digits + V/X or 12 digits)';
       }
       if (!formData.kycInfo.nicFrontDocument) {
@@ -266,8 +449,8 @@ export default function SellerRegistrationWizard({ onApplicationSubmitted, onGoT
     }
 
     if (step === 3) {
-      if (!formData.businessInfo.businessName.trim()) {
-        stepErrors.businessName = 'Store or Trading name is required';
+      if (formData.businessInfo.businessName.trim().length < 2) {
+        stepErrors.businessName = 'Store or Trading name (at least 2 characters) is required';
       }
       if (
         formData.businessInfo.businessType !== 'INDIVIDUAL' &&
@@ -276,17 +459,18 @@ export default function SellerRegistrationWizard({ onApplicationSubmitted, onGoT
       ) {
         stepErrors.businessRegistrationNumber = 'Business registration number is required for registered businesses';
       }
-      if (!formData.businessInfo.businessAddress.street.trim()) {
-        stepErrors.businessStreet = 'Business operational street address is required';
+      if (formData.businessInfo.businessAddress.street.trim().length < 2) {
+        stepErrors.businessStreet = 'Business operational street address (at least 2 characters) is required';
       }
-      if (!formData.businessInfo.businessAddress.city.trim()) {
-        stepErrors.businessCity = 'Business city is required';
+      if (formData.businessInfo.businessAddress.city.trim().length < 2) {
+        stepErrors.businessCity = 'Business city (at least 2 characters) is required';
       }
-      if (!formData.businessInfo.businessPhone.trim()) {
-        stepErrors.businessPhone = 'Business contact phone number is required';
+      const cleanedBusinessPhone = normalizePhone(formData.businessInfo.businessPhone);
+      if (!cleanedBusinessPhone || !SRI_LANKAN_PHONE_REGEX.test(cleanedBusinessPhone)) {
+        stepErrors.businessPhone = 'Enter a valid Sri Lankan business phone number (e.g., 0112345678 or 0771234567)';
       }
-      if (!formData.businessInfo.businessEmail.trim() || !formData.businessInfo.businessEmail.includes('@')) {
-        stepErrors.businessEmail = 'Business contact email is required';
+      if (!formData.businessInfo.businessEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.businessInfo.businessEmail.trim())) {
+        stepErrors.businessEmail = 'Valid business contact email is required';
       }
     }
 
@@ -294,14 +478,14 @@ export default function SellerRegistrationWizard({ onApplicationSubmitted, onGoT
       if (!formData.bankInfo.bankName) {
         stepErrors.bankName = 'Select a bank from the list';
       }
-      if (!formData.bankInfo.branchName.trim()) {
-        stepErrors.branchName = 'Branch name is required';
+      if (formData.bankInfo.branchName.trim().length < 2) {
+        stepErrors.branchName = 'Branch name (at least 2 characters) is required';
       }
-      if (!formData.bankInfo.accountHolderName.trim()) {
-        stepErrors.accountHolderName = 'Account holder name exactly as in bank book is required';
+      if (formData.bankInfo.accountHolderName.trim().length < 2) {
+        stepErrors.accountHolderName = 'Account holder name (at least 2 characters) is required';
       }
-      if (!formData.bankInfo.accountNumber.trim() || formData.bankInfo.accountNumber.length < 5) {
-        stepErrors.accountNumber = 'Valid bank account number is required';
+      if (!formData.bankInfo.accountNumber.trim() || formData.bankInfo.accountNumber.trim().length < 5) {
+        stepErrors.accountNumber = 'Valid bank account number (at least 5 characters) is required';
       }
     }
 
@@ -341,18 +525,69 @@ export default function SellerRegistrationWizard({ onApplicationSubmitted, onGoT
   };
 
   const handleSubmit = async () => {
-    if (!validateStep(5)) return;
+    // Re-validate all 5 steps before sending to backend
+    for (let s = 1; s <= 5; s++) {
+      if (!validateStep(s)) {
+        setCurrentStep(s);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+    }
+
+    const sanitizedPayload = {
+      ...formData,
+      personalInfo: {
+        ...formData.personalInfo,
+        fullName: formData.personalInfo.fullName.trim(),
+        contactPersonName: formData.personalInfo.contactPersonName.trim(),
+        email: formData.personalInfo.email.trim().toLowerCase(),
+        primaryPhone: normalizePhone(formData.personalInfo.primaryPhone),
+        altPhone: normalizePhone(formData.personalInfo.altPhone),
+        residentialAddress: {
+          ...formData.personalInfo.residentialAddress,
+          street: formData.personalInfo.residentialAddress.street.trim(),
+          city: formData.personalInfo.residentialAddress.city.trim(),
+          postalCode: formData.personalInfo.residentialAddress.postalCode.trim()
+        }
+      },
+      kycInfo: {
+        ...formData.kycInfo,
+        nicNumber: formData.kycInfo.nicNumber.trim().toUpperCase()
+      },
+      businessInfo: {
+        ...formData.businessInfo,
+        businessName: formData.businessInfo.businessName.trim(),
+        businessRegistrationNumber: formData.businessInfo.businessRegistrationNumber.trim(),
+        businessPhone: normalizePhone(formData.businessInfo.businessPhone),
+        businessEmail: formData.businessInfo.businessEmail.trim().toLowerCase(),
+        businessAddress: {
+          ...formData.businessInfo.businessAddress,
+          street: formData.businessInfo.businessAddress.street.trim(),
+          city: formData.businessInfo.businessAddress.city.trim(),
+          postalCode: formData.businessInfo.businessAddress.postalCode.trim()
+        }
+      },
+      bankInfo: {
+        ...formData.bankInfo,
+        branchName: formData.bankInfo.branchName.trim(),
+        accountHolderName: formData.bankInfo.accountHolderName.trim(),
+        accountNumber: formData.bankInfo.accountNumber.trim()
+      }
+    };
 
     setIsSubmitting(true);
+    setErrors({});
     try {
-      const result = await sellerService.submitOnboarding(formData);
+      const result = await sellerService.submitOnboarding(sanitizedPayload);
+      localStorage.removeItem(draftStorageKey);
       localStorage.removeItem('kc_seller_onboarding_draft');
       setSubmittedResult(result);
       if (onApplicationSubmitted) {
-        onApplicationSubmitted(result);
+        await onApplicationSubmitted(result);
       }
     } catch (err) {
-      setErrors({ form: err.message || 'Failed to submit seller application' });
+      setErrors({ form: err.message || 'Failed to submit seller application. Please review your details and try again.' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setIsSubmitting(false);
     }
@@ -370,6 +605,337 @@ export default function SellerRegistrationWizard({ onApplicationSubmitted, onGoT
       }
     }));
   };
+
+  // LOADING SESSION GUARD
+  if (authLoading) {
+    return (
+      <div className="max-w-2xl mx-auto bg-white rounded-2xl p-12 border border-[#DCD6F5] shadow-xs text-center space-y-3">
+        <Loader2 className="w-8 h-8 text-[#6655C8] animate-spin mx-auto" />
+        <p className="text-xs font-semibold text-[#747287]">Loading merchant onboarding...</p>
+      </div>
+    );
+  }
+
+  // INLINE ACCOUNT SETUP / SIGN-IN STEP FOR UNAUTHENTICATED VISITORS
+  if (!isAuthenticated) {
+    return (
+      <div className="max-w-4xl mx-auto space-y-6">
+        <div className="bg-white rounded-2xl p-6 shadow-xs border border-[#DCD6F5]">
+          <div className="flex items-center space-x-2">
+            <ShieldCheck className="w-6 h-6 text-[#6655C8]" />
+            <h1 className="text-xl font-extrabold text-[#25233A] tracking-tight">
+              Merchant Onboarding &amp; KYC Registration
+            </h1>
+          </div>
+          <p className="text-xs text-[#747287] mt-1">
+            Start selling authentic Sri Lankan products on Kade Ceylon. Create your merchant login or sign in below to begin your 5-step KYC application.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-6 items-start">
+          {/* Left: Onboarding Checklist Overview */}
+          <div className="md:col-span-2 bg-white rounded-2xl p-6 border border-[#EAE9F1] shadow-xs space-y-4">
+            <h2 className="text-sm font-extrabold text-[#25233A]">What You Will Need</h2>
+            <ul className="space-y-3 text-xs text-[#747287]">
+              <li className="flex items-start space-x-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" />
+                <span><strong className="text-[#25233A]">Personal Details:</strong> Full legal name, email, and Sri Lankan mobile number.</span>
+              </li>
+              <li className="flex items-start space-x-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" />
+                <span><strong className="text-[#25233A]">Identity (KYC):</strong> National Identity Card (NIC) front &amp; back scans.</span>
+              </li>
+              <li className="flex items-start space-x-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" />
+                <span><strong className="text-[#25233A]">Business Profile:</strong> Store name, operating address, and optional BR certificate.</span>
+              </li>
+              <li className="flex items-start space-x-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" />
+                <span><strong className="text-[#25233A]">Bank Settlement:</strong> Sri Lankan bank account for weekly merchant payouts.</span>
+              </li>
+            </ul>
+            <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl p-3 text-[11px] text-[#92400E] flex items-start space-x-2">
+              <Lock className="w-4 h-4 shrink-0 mt-0.5 text-[#B45309]" />
+              <span>All applications are manually verified by our Super Admin team before store activation.</span>
+            </div>
+          </div>
+
+          {/* Right: Inline Create Account / Sign In Form */}
+          <div className="md:col-span-3 bg-white rounded-2xl p-6 border border-[#DCD6F5] shadow-xs space-y-5">
+            <div className="flex items-center p-1 rounded-xl bg-[#F8F8FC] border border-[#EAE9F1]">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthTab('register');
+                  setAuthError('');
+                }}
+                className={`flex-1 py-2 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition-all ${
+                  authTab === 'register'
+                    ? 'bg-[#6655C8] text-white shadow-xs'
+                    : 'text-[#747287] hover:text-[#25233A]'
+                }`}
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>New Seller? Create Account</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthTab('login');
+                  setAuthError('');
+                }}
+                className={`flex-1 py-2 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition-all ${
+                  authTab === 'login'
+                    ? 'bg-[#6655C8] text-white shadow-xs'
+                    : 'text-[#747287] hover:text-[#25233A]'
+                }`}
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Already Have an Account? Sign In</span>
+              </button>
+            </div>
+
+            {authError && (
+              <div
+                role="alert"
+                className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-[#DC2626] flex items-center gap-2"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{authError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleInlineAuthSubmit} className="space-y-3.5 text-xs">
+              {inlineOtpChallenge ? (
+                <div className="space-y-3">
+                  <div className="p-3 rounded-xl bg-[#F3F0FF] border border-[#DCD6F5] text-[#25233A]">
+                    Enter the 6-digit login OTP sent via SMS to{' '}
+                    <span className="font-mono font-bold text-[#6655C8]">{inlineOtpChallenge.maskedPhone}</span>.
+                  </div>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    required
+                    value={inlineOtpCode}
+                    onChange={(e) => setInlineOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="Enter 6-digit OTP"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EAE9F1] text-center font-mono text-lg font-bold tracking-[0.35em] text-[#25233A] focus:outline-none focus:bg-white focus:border-[#6655C8]"
+                  />
+                  <div className="flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setInlineOtpChallenge(null);
+                        setInlineOtpCode('');
+                        setAuthError('');
+                      }}
+                      className="text-[#747287] hover:text-[#25233A] font-semibold"
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          setAuthError('');
+                          const refreshed = await resendLoginOtp({ challengeToken: inlineOtpChallenge.challengeToken });
+                          setInlineOtpChallenge(refreshed);
+                          setInlineOtpCode('');
+                        } catch (err) {
+                          setAuthError(err.message || 'Unable to resend OTP');
+                        }
+                      }}
+                      className="text-[#6655C8] hover:underline font-bold"
+                    >
+                      Resend OTP
+                    </button>
+                  </div>
+                </div>
+              ) : (
+              <>
+              {authTab === 'register' && (
+                <div>
+                  <label className="block font-bold text-[#25233A] mb-1">
+                    Full Name <span className="text-[#DC2626]">*</span>
+                  </label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-[#747287] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      required
+                      value={authForm.name}
+                      onChange={(e) => setAuthForm((p) => ({ ...p, name: e.target.value }))}
+                      placeholder="e.g., Kamal Perera"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EAE9F1] text-[#25233A] focus:outline-none focus:bg-white focus:border-[#6655C8]"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="block font-bold text-[#25233A] mb-1">
+                  Email Address <span className="text-[#DC2626]">*</span>
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-[#747287] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="email"
+                    required
+                    value={authForm.email}
+                    onChange={(e) => setAuthForm((p) => ({ ...p, email: e.target.value }))}
+                    placeholder="you@example.lk"
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EAE9F1] text-[#25233A] focus:outline-none focus:bg-white focus:border-[#6655C8]"
+                  />
+                </div>
+              </div>
+
+              {authTab === 'register' && (
+                <div>
+                  <label className="block font-bold text-[#25233A] mb-1">
+                    Mobile Number (Sri Lanka)
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-[#747287] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="tel"
+                      value={authForm.phone}
+                      onChange={(e) => setAuthForm((p) => ({ ...p, phone: e.target.value }))}
+                      placeholder="0771234567"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EAE9F1] text-[#25233A] focus:outline-none focus:bg-white focus:border-[#6655C8]"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className={authTab === 'register' ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : ''}>
+                <div>
+                  <label className="block font-bold text-[#25233A] mb-1">
+                    Password <span className="text-[#DC2626]">*</span>
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-[#747287] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="password"
+                      required
+                      value={authForm.password}
+                      onChange={(e) => setAuthForm((p) => ({ ...p, password: e.target.value }))}
+                      placeholder={authTab === 'register' ? 'Min. 8 characters' : 'Enter your password'}
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EAE9F1] text-[#25233A] focus:outline-none focus:bg-white focus:border-[#6655C8]"
+                    />
+                  </div>
+                </div>
+
+                {authTab === 'register' && (
+                  <div>
+                    <label className="block font-bold text-[#25233A] mb-1">
+                      Confirm Password <span className="text-[#DC2626]">*</span>
+                    </label>
+                    <div className="relative">
+                      <Lock className="w-4 h-4 text-[#747287] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="password"
+                        required
+                        value={authForm.confirmPassword}
+                        onChange={(e) => setAuthForm((p) => ({ ...p, confirmPassword: e.target.value }))}
+                        placeholder="Repeat password"
+                        className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EAE9F1] text-[#25233A] focus:outline-none focus:bg-white focus:border-[#6655C8]"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+              </>
+              )}
+
+              <button
+                type="submit"
+                disabled={authSubmitting}
+                className="w-full py-2.5 rounded-xl bg-[#6655C8] hover:bg-[#5846B7] disabled:opacity-50 text-white font-extrabold flex items-center justify-center space-x-2 shadow-xs transition-all"
+              >
+                {authSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>
+                      {inlineOtpChallenge
+                        ? 'Verifying OTP...'
+                        : authTab === 'register'
+                        ? 'Creating Account...'
+                        : 'Signing In...'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span>
+                      {inlineOtpChallenge
+                        ? 'Verify OTP & Sign In'
+                        : authTab === 'register'
+                        ? 'Create Account & Start Onboarding'
+                        : 'Sign In & Continue to Onboarding'}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ADMIN ACCOUNT GUARD
+  if (isAdmin) {
+    return (
+      <div className="max-w-2xl mx-auto bg-white rounded-2xl p-8 border border-[#DCD6F5] shadow-xs text-center space-y-4">
+        <div className="w-14 h-14 bg-[#F3F0FF] rounded-2xl flex items-center justify-center text-[#6655C8] mx-auto">
+          <ShieldCheck className="w-7 h-7" />
+        </div>
+        <h2 className="text-lg font-extrabold text-[#25233A]">Administrative Account Detected</h2>
+        <p className="text-xs text-[#747287] max-w-md mx-auto">
+          You are currently signed in with an administrative account. To register a merchant store, please sign in with a standard customer account, or manage incoming seller applications in the Command Centre.
+        </p>
+      </div>
+    );
+  }
+
+  // EXISTING ACTIVE APPLICATION GUARD (allow re-apply only when REJECTED or NOT_STARTED)
+  const resolvedExistingStatus = existingStatus?.status || sellerStatus;
+  if (
+    !checkingExisting &&
+    !submittedResult &&
+    (isApprovedSeller ||
+      (existingStatus?.hasApplication &&
+        resolvedExistingStatus &&
+        resolvedExistingStatus !== 'NOT_STARTED' &&
+        resolvedExistingStatus !== 'REJECTED'))
+  ) {
+    return (
+      <div className="max-w-2xl mx-auto bg-white rounded-2xl p-8 border border-[#DCD6F5] shadow-xs text-center space-y-4">
+        <div className="w-14 h-14 bg-[#F3F0FF] rounded-2xl flex items-center justify-center text-[#6655C8] mx-auto">
+          <Clock className="w-7 h-7" />
+        </div>
+        <h2 className="text-lg font-extrabold text-[#25233A]">
+          Seller Application Already On File
+        </h2>
+        <p className="text-xs text-[#747287] max-w-md mx-auto">
+          Your account already has a seller application with status{' '}
+          <strong className="text-[#6655C8]">{String(resolvedExistingStatus).replace(/_/g, ' ')}</strong>.
+          You can track verification progress or submit requested updates on your status page.
+        </p>
+        <div className="pt-2">
+          <button
+            type="button"
+            onClick={() => onGoToStatus && onGoToStatus()}
+            className="px-6 py-2.5 bg-[#6655C8] hover:bg-[#5846B7] text-white font-bold rounded-xl text-xs transition-all shadow-xs inline-flex items-center space-x-2"
+          >
+            <span>View Application Status</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   // SUCCESS CONFIRMATION SCREEN
   if (submittedResult) {
@@ -444,13 +1010,13 @@ export default function SellerRegistrationWizard({ onApplicationSubmitted, onGoT
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Title & Trust Header */}
-      <div className="bg-slate-900 text-white rounded-2xl p-6 shadow-md border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="bg-white rounded-2xl p-6 shadow-xs border border-[#DCD6F5] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center space-x-2">
-            <ShieldCheck className="w-6 h-6 text-amber-400" />
-            <h1 className="text-xl font-bold tracking-tight">Merchant Onboarding & KYC Registration</h1>
+            <ShieldCheck className="w-6 h-6 text-[#6655C8]" />
+            <h1 className="text-xl font-extrabold text-[#25233A] tracking-tight">Merchant Onboarding & KYC Registration</h1>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-[#747287] mt-1">
             Complete the 5-step application to verify your merchant identity and start selling authentic Sri Lankan goods.
           </p>
         </div>
@@ -458,22 +1024,22 @@ export default function SellerRegistrationWizard({ onApplicationSubmitted, onGoT
         <div className="flex items-center space-x-2">
           <button
             onClick={saveDraft}
-            className="flex items-center space-x-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg border border-slate-700 transition-all"
+            className="flex items-center space-x-1.5 px-3 py-2 bg-[#F3F0FF] hover:bg-[#EAE5FF] text-[#6655C8] text-xs font-bold rounded-xl border border-[#DCD6F5] transition-all"
           >
-            <Save className="w-4 h-4 text-amber-400" />
+            <Save className="w-4 h-4 text-[#6655C8]" />
             <span>Save Draft</span>
           </button>
           {draftSavedToast && (
-            <span className="text-xs text-emerald-400 font-medium animate-pulse">Draft saved!</span>
+            <span className="text-xs text-[#15803D] font-semibold animate-pulse">Draft saved!</span>
           )}
         </div>
       </div>
 
       {/* Mandatory Admin Verification Banner */}
-      <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 flex items-center space-x-3 text-xs text-amber-300">
-        <Lock className="w-5 h-5 text-amber-400 shrink-0" />
+      <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl p-4 flex items-center space-x-3 text-xs text-[#B45309]">
+        <Lock className="w-5 h-5 text-[#B45309] shrink-0" />
         <div>
-          <span className="font-bold text-amber-200">Strict Marketplace Security Rule: </span>
+          <span className="font-bold text-[#92400E]">Strict Marketplace Security Rule: </span>
           <span>
             No seller can publish products or accept orders until identity documents (NIC) and business credentials have been manually verified and approved by the Super Admin.
           </span>
@@ -1013,6 +1579,12 @@ export default function SellerRegistrationWizard({ onApplicationSubmitted, onGoT
                         />
                       </label>
                     )}
+                    {uploadingDoc === 'businessRegistrationDocument' && (
+                      <p className="text-amber-600 text-[11px] mt-1 animate-pulse">Uploading securely...</p>
+                    )}
+                    {errors.businessRegistrationDocument && (
+                      <p className="text-rose-600 text-[11px] mt-1">{errors.businessRegistrationDocument}</p>
+                    )}
                   </div>
                 </>
               )}
@@ -1108,6 +1680,9 @@ export default function SellerRegistrationWizard({ onApplicationSubmitted, onGoT
                   placeholder="e.g., Colombo"
                   className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
+                {errors.businessCity && (
+                  <p className="text-rose-600 text-[11px] mt-1">{errors.businessCity}</p>
+                )}
               </div>
 
               <div>

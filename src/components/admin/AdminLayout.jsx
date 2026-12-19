@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { getAdminLoginPath } from '../../utils/portalHost.js';
+import KadeCeylonLogo from '../brand/KadeCeylonLogo.jsx';
 import {
   LayoutDashboard,
   Store,
@@ -69,7 +71,7 @@ export default function AdminLayout() {
   const handleLogout = async () => {
     setProfileDropdownOpen(false);
     await logout();
-    navigate('/login');
+    navigate(getAdminLoginPath());
   };
 
   const isItemActive = (item) => {
@@ -105,20 +107,20 @@ export default function AdminLayout() {
           </button>
 
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#6655C8] text-white flex items-center justify-center font-bold text-lg shadow-xs">
-              <Shield className="w-5 h-5 text-white" />
-            </div>
+            <Link to="/admin/dashboard" className="shrink-0">
+              <KadeCeylonLogo variant="badge" size="sm" />
+            </Link>
             <div>
               <div className="flex items-center space-x-2">
-                <span className="font-extrabold text-[#25233A] text-sm tracking-tight">
-                  KADE CEYLON
+                <span className="font-extrabold text-[#25233A] text-sm tracking-tight hidden sm:inline">
+                  Command Centre
                 </span>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5]">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5]">
                   {currentItem.name}
                 </span>
               </div>
               <span className="text-[11px] text-[#747287] hidden sm:block">
-                Marketplace Command Centre & Operational Administration
+                Kade Ceylon Operational Administration
               </span>
             </div>
           </div>
@@ -301,10 +303,8 @@ export default function AdminLayout() {
             <div className="relative w-72 bg-white flex flex-col h-full shadow-2xl z-10">
               <div className="p-4 border-b border-[#DCD6F5] flex items-center justify-between">
                 <div className="flex items-center space-x-2">
-                  <div className="w-8 h-8 rounded-lg bg-[#6655C8] text-white flex items-center justify-center font-bold text-sm">
-                    KC
-                  </div>
-                  <span className="font-bold text-sm text-[#25233A]">Command Centre</span>
+                  <KadeCeylonLogo variant="badge" size="sm" />
+                  <span className="font-bold text-xs text-[#25233A]">Command Centre</span>
                 </div>
                 <button
                   onClick={() => setMobileMenuOpen(false)}

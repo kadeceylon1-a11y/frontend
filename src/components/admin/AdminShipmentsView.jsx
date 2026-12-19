@@ -133,14 +133,14 @@ export default function AdminShipmentsView({ onShowToast }) {
       case 'DELIVERED':
         return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'OUT_FOR_DELIVERY':
-        return 'bg-blue-50 text-blue-700 border-blue-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       case 'IN_TRANSIT':
       case 'DISPATCHED':
-        return 'bg-sky-50 text-sky-700 border-sky-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       case 'FAILED':
         return 'bg-rose-50 text-rose-700 border-rose-200';
       case 'RETURNED':
-        return 'bg-purple-50 text-purple-700 border-purple-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       default:
         return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
     }
@@ -198,7 +198,7 @@ export default function AdminShipmentsView({ onShowToast }) {
           <span className={`text-[10px] font-bold block ${status === 'DISPATCHED' && !isDelayedOnly ? 'text-white/80' : 'text-[#747287]'}`}>
             Dispatched
           </span>
-          <span className="text-lg font-black text-sky-600">{counts.DISPATCHED}</span>
+          <span className="text-lg font-black text-[#6655C8]">{counts.DISPATCHED}</span>
         </div>
 
         <div
@@ -212,7 +212,7 @@ export default function AdminShipmentsView({ onShowToast }) {
           <span className={`text-[10px] font-bold block ${status === 'IN_TRANSIT' && !isDelayedOnly ? 'text-white/80' : 'text-[#747287]'}`}>
             In Transit
           </span>
-          <span className="text-lg font-black text-blue-600">{counts.IN_TRANSIT}</span>
+          <span className="text-lg font-black text-[#6655C8]">{counts.IN_TRANSIT}</span>
         </div>
 
         <div

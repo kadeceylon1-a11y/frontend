@@ -116,7 +116,7 @@ export default function AdminFinancialReconciliation({ onShowToast }) {
       case 'WARNING':
         return 'bg-amber-50 text-amber-700 border-amber-200';
       case 'INFO':
-        return 'bg-blue-50 text-blue-700 border-blue-200';
+        return 'bg-[#F3F0FF] text-[#6655C8] border-[#DCD6F5]';
       default:
         return 'bg-gray-50 text-gray-700 border-gray-200';
     }
@@ -216,7 +216,7 @@ export default function AdminFinancialReconciliation({ onShowToast }) {
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#747287]">
               Resolved Discrepancies
             </span>
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-[#6655C8] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center">
               <ShieldCheck className="w-4 h-4" />
             </div>
           </div>
@@ -233,14 +233,14 @@ export default function AdminFinancialReconciliation({ onShowToast }) {
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#747287]">
               Platform Courier Commission
             </span>
-            <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#6655C8] flex items-center justify-center">
               <Scale className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-2 text-xl font-black text-teal-700 font-mono">
+          <div className="mt-2 text-xl font-black text-[#6655C8] font-mono">
             0% (LKR 0.00)
           </div>
-          <span className="text-[10px] text-teal-700 font-semibold mt-1 block">
+          <span className="text-[10px] text-[#6655C8] font-semibold mt-1 block">
             100% shipping reimbursed to sellers
           </span>
         </div>
@@ -466,7 +466,7 @@ export default function AdminFinancialReconciliation({ onShowToast }) {
                 />
               </div>
 
-              <div className="flex items-center space-x-2 p-3 bg-purple-50 border border-purple-200 rounded-xl">
+              <div className="flex items-center space-x-2 p-3 bg-[#F3F0FF] border border-[#DCD6F5] rounded-xl">
                 <input
                   type="checkbox"
                   id="createAdjustmentCheck"

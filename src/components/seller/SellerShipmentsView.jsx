@@ -67,7 +67,7 @@ export default function SellerShipmentsView() {
       case 'IN_TRANSIT':
       case 'OUT_FOR_DELIVERY':
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F3F0FF] text-[#6655C8] border border-[#DCD6F5]">
             In Transit
           </span>
         );

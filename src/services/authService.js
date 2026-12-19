@@ -4,11 +4,31 @@ export const authService = {
   /**
    * Login with email and password
    */
-  async login({ email, password }) {
-    const data = await apiClient.post('/auth/login', { email, password });
+  async login({ email, password, portal }) {
+    const payload = portal ? { email, password, portal } : { email, password };
+    const data = await apiClient.post('/auth/login', payload);
+    if (data?.token && !data?.requiresOtp) {
+      apiClient.setToken(data.token);
+    }
+    return data;
+  },
+
+  /**
+   * Verify 6-digit SMS Login OTP for Seller & Admin accounts
+   */
+  async verifyLoginOtp({ challengeToken, otp }) {
+    const data = await apiClient.post('/auth/verify-login-otp', { challengeToken, otp });
     if (data?.token) {
       apiClient.setToken(data.token);
     }
+    return data;
+  },
+
+  /**
+   * Resend 6-digit SMS Login OTP for Seller & Admin accounts
+   */
+  async resendLoginOtp({ challengeToken }) {
+    const data = await apiClient.post('/auth/resend-login-otp', { challengeToken });
     return data;
   },
 
@@ -48,6 +68,41 @@ export const authService = {
     } finally {
       apiClient.clearToken();
     }
+  },
+
+  /**
+   * Request a password reset token via email
+   */
+  async forgotPassword(email) {
+    const data = await apiClient.post('/auth/forgot-password', { email });
+    return data;
+  },
+
+  /**
+   * Reset password using token
+   */
+  async resetPassword({ token, newPassword }) {
+    const data = await apiClient.post('/auth/reset-password', { token, newPassword });
+    return data;
+  },
+
+  /**
+   * Verify customer email using verification token
+   */
+  async verifyEmail(token) {
+    const data = await apiClient.post('/auth/verify-email', { token });
+    return data;
+  },
+
+  /**
+   * Change password while logged in
+   */
+  async changePassword({ currentPassword, newPassword }) {
+    const data = await apiClient.post('/auth/change-password', {
+      currentPassword,
+      newPassword
+    });
+    return data;
   },
 
   /**

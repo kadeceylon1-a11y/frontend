@@ -1,5 +1,6 @@
 import { Navigate, useLocation, Outlet, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { getMerchantLoginPath } from '../../utils/portalHost.js';
 import { Loader2, ShieldAlert } from 'lucide-react';
 
 export default function SellerRoute({ children }) {
@@ -22,7 +23,7 @@ export default function SellerRoute({ children }) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to={getMerchantLoginPath()} state={{ from: location }} replace />;
   }
 
   // Super Admins can access seller operations for administrative review

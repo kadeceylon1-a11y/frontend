@@ -69,6 +69,10 @@ export const adminService = {
     return res.data;
   },
 
+  getSellerKycDocumentBlob: async (sellerId, documentId) => {
+    return apiClient.getBlob(`/admin/sellers/${sellerId}/kyc/documents/${documentId}`);
+  },
+
   approveSellerKyc: async (sellerId, data = {}) => {
     const res = await apiClient.patch(`/admin/sellers/${sellerId}/kyc/approve`, data);
     return res.data;

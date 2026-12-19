@@ -144,10 +144,10 @@ export default function AdminPromotionAnalytics({ onShowToast }) {
         <div className="p-4 bg-white rounded-2xl border border-[#DCD6F5] shadow-xs">
           <div className="flex items-center justify-between text-[#747287]">
             <span className="text-xs font-semibold">Platform Subsidy</span>
-            <DollarSign className="w-4 h-4 text-violet-600" />
+            <DollarSign className="w-4 h-4 text-[#6655C8]" />
           </div>
           <div className="mt-2">
-            <span className="text-2xl font-bold text-violet-700">
+            <span className="text-2xl font-bold text-[#6655C8]">
               {formatLKR(overview.totalPlatformFundedDiscount || 0)}
             </span>
           </div>
@@ -240,7 +240,7 @@ export default function AdminPromotionAnalytics({ onShowToast }) {
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                             c.fundingType === 'PLATFORM'
-                              ? 'bg-violet-100 text-violet-800'
+                              ? 'bg-[#F3F0FF] text-[#25233A]'
                               : 'bg-amber-100 text-amber-800'
                           }`}
                         >

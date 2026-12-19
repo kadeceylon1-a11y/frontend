@@ -54,17 +54,17 @@ export const getReturnStatusBadge = (status) => {
     case 'REQUESTED':
       return { label: 'Requested', bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-200' };
     case 'UNDER_REVIEW':
-      return { label: 'Under Review', bg: 'bg-blue-50', text: 'text-blue-800', border: 'border-blue-200' };
+      return { label: 'Under Review', bg: 'bg-[#F3F0FF]', text: 'text-[#6655C8]', border: 'border-[#DCD6F5]' };
     case 'APPROVED':
       return { label: 'Approved', bg: 'bg-[#F3F0FF]', text: 'text-[#6655C8]', border: 'border-[#DCD6F5]' };
     case 'REJECTED':
-      return { label: 'Rejected', bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200' };
+      return { label: 'Rejected', bg: 'bg-rose-50', text: 'text-[#DC2626]', border: 'border-rose-200' };
     case 'AWAITING_RETURNED_PRODUCT':
-      return { label: 'Awaiting Return', bg: 'bg-orange-50', text: 'text-orange-800', border: 'border-orange-200' };
+      return { label: 'Awaiting Return', bg: 'bg-amber-50', text: 'text-[#B45309]', border: 'border-amber-200' };
     case 'PRODUCT_RECEIVED':
-      return { label: 'Product Received', bg: 'bg-sky-50', text: 'text-sky-800', border: 'border-sky-200' };
+      return { label: 'Product Received', bg: 'bg-[#F3F0FF]', text: 'text-[#6655C8]', border: 'border-[#DCD6F5]' };
     case 'INSPECTION_COMPLETED':
-      return { label: 'Inspected', bg: 'bg-teal-50', text: 'text-teal-800', border: 'border-teal-200' };
+      return { label: 'Inspected', bg: 'bg-emerald-50', text: 'text-[#15803D]', border: 'border-emerald-200' };
     case 'REFUND_PENDING':
       return { label: 'Refund Pending', bg: 'bg-[#F3F0FF]', text: 'text-[#6655C8]', border: 'border-[#DCD6F5]' };
     case 'REFUNDED':
@@ -81,7 +81,7 @@ export const getPayoutStatusBadge = (status) => {
     case 'PENDING':
       return { label: 'Pending', bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-200' };
     case 'UNDER_REVIEW':
-      return { label: 'Under Review', bg: 'bg-blue-50', text: 'text-blue-800', border: 'border-blue-200' };
+      return { label: 'Under Review', bg: 'bg-[#F3F0FF]', text: 'text-[#6655C8]', border: 'border-[#DCD6F5]' };
     case 'APPROVED':
       return { label: 'Approved', bg: 'bg-[#F3F0FF]', text: 'text-[#6655C8]', border: 'border-[#DCD6F5]' };
     case 'PROCESSING':
